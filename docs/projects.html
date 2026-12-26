@@ -24,6 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
 <script src="site.js" defer></script>
+<script src="quantum-hall.js" defer></script>
 </head>
 <body id="top" class="work">
 <a class="skip" href="#main">Skip to content</a>
@@ -275,6 +276,47 @@
           </div>
           <p class="focus"><span class="label">Figure</span> <span class="cap">One random disorder potential V(r) of the kind used to simulate electrons in the lowest Landau level.</span></p>
           <p class="focus"><span class="label">Keywords</span> Python, CuPy / Numba, HPC (Slurm), random matrix theory, scaling analysis</p>
+        </div>
+      </details>
+      <details class="more qh" id="qh-demo" hidden>
+        <summary><span class="closed">Run a sample yourself</span><span class="opened">Close the simulation</span></summary>
+        <div class="more-body">
+          <p>This is the same calculation as <a href="https://github.com/edeleu/iqhe-simulation">my research code</a>, small enough for a browser. Each sample draws a new random landscape of disorder, solves for every electron state in it, and computes each state’s Chern number. Most states are localized, with Chern number 0. The few that carry current are extended, and they gather near the middle of the energy band.</p>
+          <form class="qh-controls">
+            <fieldset><legend>States in the sample</legend>
+              <label><input type="radio" name="n" value="16"><span>16</span></label><label><input type="radio" name="n" value="32" checked><span>32</span></label><label><input type="radio" name="n" value="64"><span>64</span></label>
+            </fieldset>
+            <button type="submit" class="qh-run">Run a sample</button>
+            <button type="button" class="qh-loop" aria-pressed="false">Keep running</button>
+            <span class="qh-track" aria-hidden="true"><i class="qh-bar"></i></span>
+            <p class="qh-note" role="status"></p>
+            <label class="qh-share" hidden><input type="checkbox" name="share" checked> <span>Add my samples to the shared plot. This sends the random seed, energies, and Chern numbers, and nothing about you.</span></label>
+          </form>
+          <div class="qh-panels">
+            <div class="qh-map">
+              <p class="qh-head">The disorder and the electron</p>
+              <canvas class="qh-canvas" role="img" aria-label="A map of the disorder."></canvas>
+              <p class="qh-head qh-hint">Slide through the states, from low energy to high <span>Tall lines are extended: <span class="nw"><i class="plus"></i> +1, <i class="minus"></i> −1</span></span></p>
+              <div class="qh-levels" aria-hidden="true"></div>
+              <input type="range" class="qh-pick" step="any" disabled aria-label="Choose a state">
+              <div class="qh-step"><button type="button" class="qh-back" aria-label="Previous state" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p class="qh-state"></p><button type="button" class="qh-next" aria-label="Next state" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+            </div>
+            <div class="qh-plots">
+              <p class="qh-head">How to draw it</p>
+              <div class="qh-looks">
+                <fieldset><legend>View</legend><label><input type="radio" name="view" value="2d" checked><span>2D</span></label><label><input type="radio" name="view" value="3d"><span>3D</span></label></fieldset>
+                <fieldset><legend>Disorder</legend><label><input type="radio" name="noise" value="smooth" checked><span>Smoothed</span></label><label><input type="radio" name="noise" value="raw"><span>Raw noise</span></label></fieldset>
+                <fieldset><legend>Colors</legend><label><input type="radio" name="look" value="glow" checked><span><i class="qh-glow" aria-hidden="true"></i>Glow</span></label><label><input type="radio" name="look" value="violet"><span><i class="qh-violet" aria-hidden="true"></i>Violet</span></label></fieldset>
+                <fieldset><legend>Electron</legend><label><input type="radio" name="electron" value="on" checked><span>Shown</span></label><label><input type="radio" name="electron" value="off"><span>Hidden</span></label></fieldset>
+              </div>
+              <p class="qh-key"></p>
+              <p class="qh-head">All samples <span>States at each energy, <span class="nw"><i class="dark"></i> extended</span></span></p>
+              <div class="qh-hist" aria-hidden="true"></div>
+              <p class="qh-axis" aria-hidden="true"><span>−4</span><span>−2</span><span>0</span><span>2</span><span>4</span></p>
+              <p class="qh-axis-name" aria-hidden="true">Energy</p>
+              <p class="qh-count"><span class="qh-total"></span> <span class="qh-agree"></span></p>
+            </div>
+          </div>
         </div>
       </details>
     </article>
