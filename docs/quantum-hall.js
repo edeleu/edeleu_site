@@ -11,7 +11,7 @@
       API = window.edeleuAPI || '', P = 150, BINS = 48, EMIN = -6, DE = 0.25,
       $ = function (c) { return box.querySelector('.' + c); }, form = $('qh-controls'), run = $('qh-run'), loop = $('qh-loop'), note = $('qh-note'), bar = $('qh-bar'),
       canvas = $('qh-canvas'), levels = $('qh-levels'), pick = $('qh-pick'), words = $('qh-state'), hist = $('qh-hist'), total = $('qh-total'), agree = $('qh-agree'), shareRow = $('qh-share'), looks = $('qh-looks'), key = $('qh-key'), back = $('qh-back'), next = $('qh-next'),
-      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, asked = 0, chosen = 0, held = null, WIDE = 840, HIGH = 840, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false;
+      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, chosen = 0, held = null, WIDE = 840, HIGH = 840, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false;
   canvas.width = WIDE; canvas.height = HIGH;
 
   function size() { return +form.elements.n.value; }
@@ -24,17 +24,21 @@
     if (!pool[i]) {
       pool[i] = new Worker('quantum-hall-worker.js');
       pool[i].onmessage = function (e) { var w = waiting[e.data.id]; if (!w) return; if (e.data.type === 'row') return w.row && w.row(); delete waiting[e.data.id]; w.done(e.data); };
-      pool[i].onerror = function () { Object.keys(waiting).forEach(function (id) { waiting[id].fail(new Error('worker')); delete waiting[id]; }); };
+      pool[i].onerror = function () { halt('worker'); };
     }
     message.id = ++ids;
     return new Promise(function (done, fail) { waiting[message.id] = { done: done, fail: fail, row: onRow }; pool[i].postMessage(message); });
+  }
+  function halt(why) {                                    // end all work; the next request starts fresh workers
+    pool.forEach(function (w) { w.terminate(); }); pool.length = 0;
+    Object.keys(waiting).forEach(function (id) { var w = waiting[id]; delete waiting[id]; w.fail(new Error(why)); });
   }
   var cores = Math.max(1, Math.min(6, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
 
   /* ---- One sample ---- */
   function start(share) {
     if (busy) return;
-    busy = true; run.disabled = true;
+    clearTimeout(timer); busy = true; run.setAttribute('aria-disabled', 'true');
     var began = Date.now();
     var n = size(), nt = SIZES[n].nt, seed = Array.from(crypto.getRandomValues(new Uint8Array(8)), function (b) { return (b + 256).toString(16).slice(1); }).join(''),
         rows = nt - 1, k = Math.min(cores, n === 16 ? 2 : 6), done = 0, parts = [], i, s = { n: n, nt: nt, seed: seed, shared: false, example: !share };
@@ -42,20 +46,26 @@
     bar.style.transform = 'scaleX(0)';
     ask(0, { type: 'open', n: n, seed: seed, size: P }).then(function (r) {
       s.energies = r.energies; s.picture = r.picture; s.raw = r.raw; s.rawSize = r.rawSize;
-      if (n === size()) { sample = s; paint(); ticks(); if (!looping) words.textContent = 'Computing Chern numbers.'; }
+      // while it keeps running, the last finished sample stays up until the next one is ready
+      if (!looping || !sample || sample.n !== n) { tour++; sample = s; paint(); ticks(); pick.disabled = true; words.textContent = 'Computing Chern numbers.'; }
       for (i = 0; i < k; i++) parts.push(ask(i, { type: 'rows', n: n, nt: nt, seed: seed, from: Math.round(i * rows / k), to: Math.round((i + 1) * rows / k) }, function () { bar.style.transform = 'scaleX(' + ++done / rows + ')'; }));
       return Promise.all(parts);
     }).then(function (all) {
       var c = Array.from({ length: n }, function (_, j) { return all.reduce(function (t, a) { return t + a.sum[j]; }, 0) / (2 * Math.PI) + 1 / n; }), whole = c.map(Math.round);
       s.ok = c.every(function (x, j) { return Math.abs(x - whole[j]) < 1e-6; }) && whole.reduce(function (a, b) { return a + b; }, 0) === 1;
       s.chern = whole;
-      if (s.ok) { count(s); if (share && API && form.elements.share.checked) return send(s); }
+      if (s.ok) count(s);
+      finish(s);
+      if (s.ok && share && API && form.elements.share.checked) send(s);      // the result is already up; sharing doesn't hold it back
+    }).catch(function (e) {
+      if (e.message === 'stopped') return;
+      looping = false; button(); note.textContent = 'The simulation could not run in this browser.';
     }).then(function () {
-      if (n === size()) finish(s);
-    }, function () { looping = false; note.textContent = 'The simulation could not run in this browser.'; }).then(function () {
-      busy = false; run.disabled = false; bar.style.transform = 'scaleX(0)';
-      if (n !== size()) { looping = false; button(); start(false); }                        // the size was changed during the run
-      else if (looping && box.open && !document.hidden) setTimeout(function () { if (looping) start(true); }, Math.max(60, began + 1150 - Date.now()));      // the server takes up to 60 samples a minute from one visitor
+      busy = false; run.removeAttribute('aria-disabled'); bar.style.transform = 'scaleX(0)';
+      if (again) { again = false; start(false); return; }                                    // the size was changed during the run
+      if (!looping) return;
+      if (++streak >= 500) { looping = false; button(); note.textContent = 'That was 500 samples in a row. Press Keep running for more.'; }
+      else if (box.open && !document.hidden) timer = setTimeout(function () { if (looping) start(true); }, Math.max(60, began + 1150 - Date.now()));      // the server takes up to 60 samples a minute from one visitor
     });
   }
   function count(s) {                                     // this visitor's own histogram
@@ -63,14 +73,18 @@
     s.energies.forEach(function (e, j) { var b = Math.max(0, Math.min(BINS - 1, Math.floor((e - EMIN) / DE))); h.all[b]++; if (s.chern[j]) h.extended[b]++; });
   }
   function finish(s) {
-    var ext = s.chern.filter(Boolean), best = 0;
-    if (!s.ok) { note.textContent = 'This one didn\u2019t pass the check (Chern numbers must add up to 1), so it was thrown out. Try another.'; plot(); return; }
-    note.textContent = s.example ? 'An example to start with. It isn\u2019t added to the shared plot.' :
-      (s.shared ? 'Added to the shared plot. ' : s.full ? 'The shared plot isn\u2019t taking more samples right now, so this one stays here. ' : '') + (ext.length === 1 ? 'One state is' : ext.length + ' of ' + s.n + ' states are') + ' extended' + (ext.length > 1 ? ', and their Chern numbers add up to 1.' : ', with Chern number 1.');
-    if (s.example && !API) note.textContent = 'An example to start with.';
+    var best = 0;
+    if (!s.ok) { note.textContent = 'This one didn\u2019t pass the check (Chern numbers must add up to 1), so it was thrown out. Try another.'; if (sample === s) words.textContent = ''; plot(); return; }
+    sample = s; tell(s);
     s.chern.forEach(function (c, j) { if (c && (!s.chern[best] || Math.abs(s.energies[j]) < Math.abs(s.energies[best]))) best = j; });
     ticks(); plot();
     if (s.example && !toured && !calm()) sweep(s, best); else choose(best);
+  }
+  function tell(s) {                                      // the line under the buttons, once a sample is done and again once it is shared
+    var k = s.chern.filter(Boolean).length;
+    if (s.example) { note.textContent = API ? 'An example to start with. It isn\u2019t added to the shared plot.' : 'An example to start with.'; return; }
+    note.textContent = (s.shared ? 'Added to the shared plot. ' : s.full ? 'The shared plot isn\u2019t taking more samples right now, so this one stays here. ' : s.lost ? 'The shared plot couldn\u2019t be reached, so this one stays here. ' : '') +
+      (k === 1 ? 'One state is extended, with Chern number 1.' : k + ' of ' + s.n + ' states are extended, and their Chern numbers add up to 1.');
   }
   // the first time, run up from the lowest state, so it is clear that the handle moves and the picture follows
   function sweep(s, last) {
@@ -198,21 +212,32 @@
   function span() { return sample.energies[sample.n - 1] - low(); }
   function place(e) { return 100 * (e - low()) / span(); }
   function ticks() {
+    var other = false;
     levels.textContent = ''; pick.min = low(); pick.max = low() + span();
     sample.energies.forEach(function (e, j) {
       var i = document.createElement('i'), c = sample.chern ? sample.chern[j] : 0;
+      if (c > 1 || c < -1) other = true;
       i.style.left = place(e) + '%'; i.className = c > 1 || c < -1 ? 'more-than-one' : c === 1 ? 'plus' : c === -1 ? 'minus' : ''; levels.append(i);
     });
+    $('qh-other').hidden = !other;
   }
   function choose(j) {
-    var s = sample, mineNow = ++asked, c = s.chern[j];
+    var s = sample, c = s.chern[j];
     chosen = j; pick.disabled = false; pick.value = s.energies[j];
     Array.prototype.forEach.call(levels.children, function (e, k) { e.toggleAttribute('data-on', k === j); });
     var name = document.createElement('b'); name.textContent = 'State ' + (j + 1) + ' of ' + s.n;
     words.replaceChildren(name, (c ? ' Extended' : ' Localized') + ', with Chern number ' + signed(c));
     pick.setAttribute('aria-valuetext', name.textContent + ':' + words.lastChild.textContent);
-    back.disabled = j === 0; next.disabled = j === s.n - 1; describe();
-    ask(0, { type: 'state', n: s.n, seed: s.seed, state: j, size: P }).then(function (r) { if (mineNow === asked && sample === s) { s.density = r.picture; paint(); } }, function () {});
+    back.setAttribute('aria-disabled', j === 0); next.setAttribute('aria-disabled', j === s.n - 1); describe(); map();
+  }
+  function map() {                                        // one density map at a time, so the picture keeps up while the handle moves
+    if (mapping || !sample.chern) return;
+    var s = sample, j = chosen; mapping = true;
+    ask(0, { type: 'state', n: s.n, seed: s.seed, state: j, size: P }).then(function (r) {
+      mapping = false;
+      if (sample === s) { s.density = r.picture; paint(); }
+      if (sample !== s || chosen !== j) map();
+    }, function () { mapping = false; });
   }
   function plot() {
     var n = size(), h = shared ? shared.sizes[n] : mine[n], all, ext, top, i, b;
@@ -221,8 +246,8 @@
     if (!hist.firstChild) for (i = 4; i < BINS - 4; i++) { b = document.createElement('i'); b.append(document.createElement('b')); hist.append(b); }
     for (i = 4; i < BINS - 4; i++) { b = hist.children[i - 4]; b.style.height = 100 * h.all[i] / top + '%'; b.firstChild.style.height = (h.all[i] ? 100 * h.extended[i] / h.all[i] : 0) + '%'; }
     all = h.samples * n; ext = h.extended.reduce(function (a, b) { return a + b; }, 0);
-    total.textContent = h.samples ? plain(h.samples) + (h.samples === 1 ? ' sample' : ' samples') + (shared ? ' run by visitors so far' : ' on this page so far') + ', or ' + plain(all) + ' states.' : 'No samples of this size yet. Yours can be the first.';
-    if (offline) total.textContent += ' The shared plot can\u2019t be reached right now, so these are only yours.';
+    total.textContent = h.samples ? plain(h.samples) + (h.samples === 1 ? ' sample' : ' samples') + (shared ? ' run by visitors so far' : ' on this page so far') + ', or ' + plain(all) + ' states.' + (offline ? ' The shared plot can\u2019t be reached right now, so these are only yours.' : '') :
+      offline ? 'The shared plot can\u2019t be reached right now. Samples you run will show here.' : API && !shared ? 'Loading the shared plot.' : 'No samples of this size yet. Yours can be the first.';
     agree.textContent = h.samples ? (100 * ext / all).toFixed(h.samples < 100 ? 0 : 1) + '% of them are extended. In my own runs of ' + plain(SIZES[n].trials) + ' samples, ' + SIZES[n].share + '% were.' : '';
   }
 
@@ -233,15 +258,19 @@
     fetch(API + '/qh/summary').then(valid).then(function (d) { shared = d; offline = false; plot(); }, function () { offline = !shared; plot(); });
   }
   function send(s) {
-    return fetch(API + '/qh/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 1, n: s.n, nt: s.nt, seed: s.seed, e: Array.from(s.energies, function (e) { return +e.toFixed(6); }), c: s.chern }) })
-      .then(valid).then(function (d) { s.shared = true; offline = false; if (!shared) shared = d; else shared.sizes[s.n] = d.sizes[s.n]; }, function (e) { s.full = e.message === '429'; offline = !shared; });
+    if (Date.now() < quiet) { s.full = true; tell(s); return; }                              // it was full a moment ago: don't keep asking
+    var stop = window.AbortController && new AbortController(), wait = setTimeout(function () { if (stop) stop.abort(); }, 8000);
+    fetch(API + '/qh/samples', { method: 'POST', signal: stop ? stop.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 1, n: s.n, nt: s.nt, seed: s.seed, e: Array.from(s.energies, function (e) { return +e.toFixed(6); }), c: s.chern }) })
+      .then(valid).then(function (d) { s.shared = true; offline = false; if (shared) shared.sizes[s.n] = d.sizes[s.n]; else fetchShared(); },
+        function (e) { if (e.message === '429') { s.full = true; quiet = Date.now() + 6e5; } else { s.lost = true; offline = !shared; } })
+      .then(function () { clearTimeout(wait); if (sample === s && (looping || !busy)) tell(s); if (s.n === size()) plot(); });
   }
 
   /* ---- Controls ---- */
-  function button() { loop.textContent = looping ? 'Stop' : 'Keep running'; loop.setAttribute('aria-pressed', looping); }
+  function button() { loop.textContent = looping ? 'Stop' : 'Keep running'; loop.setAttribute('aria-pressed', looping); note.setAttribute('aria-live', looping ? 'off' : 'polite'); }
   form.addEventListener('submit', function (e) { e.preventDefault(); start(true); });
-  loop.addEventListener('click', function () { looping = !looping; button(); if (looping) start(true); });
-  form.addEventListener('change', function (e) { if (e.target.name === 'n') { looping = false; button(); plot(); if (!busy) start(false); } });
+  loop.addEventListener('click', function () { looping = !looping; streak = 0; clearTimeout(timer); button(); if (looping) start(true); });
+  form.addEventListener('change', function (e) { if (e.target.name === 'n') { looping = false; button(); plot(); if (busy) { again = true; halt('stopped'); } else start(false); } });
   function ready() { return sample && sample.chern && sample.ok; }
   function nearest(e) { return sample.energies.reduce(function (b, v, j) { return Math.abs(v - e) < Math.abs(sample.energies[b] - e) ? j : b; }, 0); }
   looks.addEventListener('change', function (e) { describe(); if (e.target.name === 'view') tip(set('view') === '3d' ? 1 : 0); else paint(); });
@@ -266,9 +295,10 @@
   window.addEventListener('resize', function () { if (box.open && lift === set('view').charAt(0) - 2) paint(); });      // keeps the scale bar's label one size
   document.addEventListener('visibilitychange', function () { if (!document.hidden && looping && !busy) start(true); });
   box.addEventListener('toggle', function () {
-    if (!box.open) { looping = false; button(); return; }
+    if (!box.open) { looping = false; clearTimeout(timer); button(); return; }
     if (!sample) { shareRow.hidden = !API; plot(); fetchShared(); start(false); }
   });
+  lift = set('view') === '3d' ? 1 : 0;                    // some browsers bring back the last choice on a reload
   describe();
   if (box.open) box.dispatchEvent(new Event('toggle'));
 })();
