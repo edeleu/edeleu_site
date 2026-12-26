@@ -85,6 +85,7 @@ footer { background: var(--spectrum) top / 100% 4px no-repeat, var(--band); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 640px) 252px; justify-content: space-between; align-items: center; column-gap: 48px; padding: 60px 0 56px; }
 .bio p { max-width: 66ch; }
 .bio .lead { max-width: 640px; margin-bottom: 16px; font-size: var(--lead); line-height: 1.5; color: var(--band-head); }
+.hero .now { margin: 14px 0 0; color: var(--band-soft); } .hero .now b { font-weight: 600; color: var(--band-head); }      /* the line about tea and books on Personal, filled in by site.js */
 .hobbies, .figure-note { margin: 0; color: var(--band-soft); }
 .figure-note { max-width: 56ch; font-size: var(--small); line-height: 1.5; }
 /* the hBN lattice (alternating two-color sites) behind the photo; on the dark band only its colors are lighter */
@@ -382,7 +383,7 @@ footer span { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .hero-grid, .hero-figure .hero-grid { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 24px; padding: 30px 0 28px; }
   .hero-figure .hero-grid { flex-direction: column; gap: 0; padding-bottom: 14px; } .exciton { margin: -4px auto -10px; } .exciton img { width: min(320px, 100%); }
   .portrait-frame, .portrait { width: 152px; } .portrait { height: 196px; } .portrait-frame::before { inset: 8px -8px -8px 8px; } .portrait-frame::after { inset: -60px -190px -50px -80px; }
-  .bio .lead { font-size: 1.1875rem; }
+  .bio .lead { font-size: 1.1875rem; } .hero .now { margin-bottom: 22px; }
   .hero-short .hero-grid { flex-direction: column; gap: 0; padding: 30px 0 0; } .band-route { width: calc(100% + 40px); margin: -4px -20px 2px; }
   .bar { gap: 8px; padding: 14px 0 18px; } .bar-set { gap: 8px; width: 100%; } .contact .bar-set { display: contents; } .contact { display: grid; grid-template-columns: 1fr 1fr; } .contact .email { grid-column: 1 / -1; }
   .btn { min-height: 44px; } .bar:not(.contact) .btn { padding: 6px 13px; font-size: .9375rem; } .topics .btn { width: 100%; justify-content: flex-start; } .bar:not(.contact, .topics) .bar-set { display: grid; grid-template-columns: 1fr 1fr; } .bar:not(.contact) p { grid-column: 1 / -1; } .bar:not(.contact, .topics) .btn { justify-content: flex-start; gap: 6px; padding: 6px 9px; font-size: var(--small); } .bar:not(.contact, .topics) .btn:last-child { grid-column: 1 / -1; } .bar:not(.contact) .jump { margin-left: auto; } .topics .jump { margin-left: auto; }

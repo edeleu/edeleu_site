@@ -3,6 +3,29 @@
 (function () {
   'use strict';
 
+  /* ---- The small backend (a Cloudflare Worker): PDF counts, the status line on Personal, and the shared quantum Hall plot.
+          Anywhere but the live site and the local preview, all three stay off and the pages work as before. ---- */
+  var API = window.edeleuAPI = /^(www\.)?edeleu\.com$/.test(location.hostname) ? 'https://edeleu-site.edeleu.workers.dev' : location.hostname === 'localhost' ? 'http://localhost:8787' : '';
+
+  /* ---- Count which PDFs get opened: the file's name, nothing about the visitor ---- */
+  function opened(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (e.button > 1 || !a || a.host !== location.host || !/\/documents\/[^/]+\.pdf$/i.test(a.pathname)) return;
+    navigator.sendBeacon(API + '/open', JSON.stringify({ file: a.pathname.split('/').pop() }));
+  }
+  if (API && navigator.sendBeacon) { document.addEventListener('click', opened); document.addEventListener('auxclick', opened); }
+
+  /* ---- "Right now I'm drinking ... and reading ..." on Personal, set from my phone ---- */
+  var now = document.querySelector('.now');
+  if (API && now) fetch(API + '/now').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
+    ['drinking', 'reading'].forEach(function (k) {
+      if (!d[k] || !d[k].text) return;
+      var b = document.createElement('b'); b.textContent = d[k].text;
+      now.append(now.childNodes.length ? ' and ' : 'Right now I\u2019m ', k + ' ', b);
+    });
+    if (now.childNodes.length) { now.append('.'); now.hidden = false; }
+  }).catch(function () {});
+
   /* ---- A link to something inside a closed section opens that section ---- */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]'),
