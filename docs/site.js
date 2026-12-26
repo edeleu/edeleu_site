@@ -2,6 +2,13 @@
    figures and photos open as plain images, and BibTeX can be selected by hand. */
 (function () {
   'use strict';
+  if (window.frameElement) return;                        // a copy that another page is loading ahead of time, not a visit
+
+  /* ---- Cloudflare Web Analytics. It starts here, not in the pages, so a page loaded ahead isn't counted as a visit.
+          The token is public by design: it only says which site a visit belongs to. ---- */
+  var count = document.createElement('script');
+  count.type = 'module'; count.src = 'https://static.cloudflareinsights.com/beacon.min.js'; count.dataset.cfBeacon = '{"token": "e2f0e4f328a748168f9d7797228733a0"}';
+  document.head.append(count);
 
   /* ---- The small backend (a Cloudflare Worker): PDF counts, the status line on Personal, and the shared quantum Hall plot.
           Anywhere but the live site and the local preview, all three stay off and the pages work as before. ---- */
@@ -25,6 +32,35 @@
     });
     if (now.childNodes.length) { now.append('.'); now.hidden = false; }
   }).catch(function () {});
+
+  /* ---- Load the other pages ahead of time, so a click opens them at once. A browser may keep each file for 10 minutes (GitHub Pages' limit);
+          pointing at or touching a link renews it. Safari doesn't reuse a fetched page, only one it has loaded in a frame, so there each page
+          loads once in a hidden frame. The scripts on that copy stop at their first line, and its photos wait, as they do on a real visit. ---- */
+  var loaded = {}, pictures = [], links = document.createElement('link').relList, css = document.querySelector('link[rel="stylesheet"]'),
+      framed = !(links && links.supports && links.supports('prefetch'));
+  function ahead(url) {
+    if (Date.now() - (loaded[url] || 0) < 3e5) return;
+    loaded[url] = Date.now();
+    if (framed) {
+      var f = document.createElement('iframe'); f.hidden = true; f.title = 'The next page, loading ahead';
+      f.addEventListener('load', function () { f.remove(); }); f.src = url; document.body.append(f); return;
+    }
+    fetch(url, { priority: 'low' }).then(function (r) { return r.text(); }).then(function (text) {
+      var from = url !== css.href && new DOMParser().parseFromString(text, 'text/html').querySelector('img[fetchpriority="high"]'), img = new Image();
+      if (from) { ['sizes', 'srcset', 'src'].forEach(function (k) { if (from.hasAttribute(k)) img.setAttribute(k, from.getAttribute(k)); }); pictures.push(img); }      // the picture at the top of that page
+    }).catch(function () { delete loaded[url]; });
+  }
+  function aim(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.host !== location.host || a.pathname === location.pathname || !/(\/|\.html)$/.test(a.pathname)) return;
+    ahead(a.origin + a.pathname); if (!framed) ahead(css.href);
+  }
+  if (css && !(navigator.connection && navigator.connection.saveData)) {
+    ['pointerover', 'touchstart', 'focusin'].forEach(function (t) { document.addEventListener(t, aim, { passive: true }); });
+    window.addEventListener('load', function () { setTimeout(function () {
+      document.querySelectorAll('.site-nav a').forEach(function (a) { aim({ target: a }); });
+    }, 600); });
+  }
 
   /* ---- A link to something inside a closed section opens that section ---- */
   document.addEventListener('click', function (e) {

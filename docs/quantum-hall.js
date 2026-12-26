@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var box = document.getElementById('qh-demo');
-  if (!box || !window.Worker || !window.crypto || !box.querySelector) return;
+  if (window.frameElement || !box || !window.Worker || !window.crypto || !box.querySelector) return;
   box.hidden = false;
 
   // theta points per side: at or just above the 99.9% line in Fig. 3 of the report. share and trials: Table 1 of the report.
@@ -11,7 +11,7 @@
       API = window.edeleuAPI || '', P = 150, BINS = 48, EMIN = -6, DE = 0.25,
       $ = function (c) { return box.querySelector('.' + c); }, form = $('qh-controls'), run = $('qh-run'), loop = $('qh-loop'), note = $('qh-note'), bar = $('qh-bar'),
       canvas = $('qh-canvas'), levels = $('qh-levels'), pick = $('qh-pick'), words = $('qh-state'), hist = $('qh-hist'), total = $('qh-total'), agree = $('qh-agree'), shareRow = $('qh-share'), looks = $('qh-looks'), key = $('qh-key'), back = $('qh-back'), next = $('qh-next'),
-      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, chosen = 0, held = null, WIDE = 840, HIGH = 840, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false;
+      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, touched = 0, chosen = 0, held = null, WIDE = 840, HIGH = 840, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false;
   canvas.width = WIDE; canvas.height = HIGH;
 
   function size() { return +form.elements.n.value; }
@@ -33,6 +33,7 @@
     pool.forEach(function (w) { w.terminate(); }); pool.length = 0;
     Object.keys(waiting).forEach(function (id) { var w = waiting[id]; delete waiting[id]; w.fail(new Error(why)); });
   }
+  var VIEW = 6;                                           // this worker only draws electrons, so the picture never waits for a running simulation
   var cores = Math.max(1, Math.min(6, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
 
   /* ---- One sample ---- */
@@ -75,6 +76,9 @@
   function finish(s) {
     var best = 0;
     if (!s.ok) { note.textContent = 'This one didn\u2019t pass the check (Chern numbers must add up to 1), so it was thrown out. Try another.'; if (sample === s) words.textContent = ''; plot(); return; }
+    if (looping && sample && sample.chern && sample.n === s.n && Date.now() - touched < 8000) {
+      note.textContent = 'Still running. This sample stays up while you explore it.'; plot(); return;
+    }
     sample = s; tell(s);
     s.chern.forEach(function (c, j) { if (c && (!s.chern[best] || Math.abs(s.energies[j]) < Math.abs(s.energies[best]))) best = j; });
     ticks(); plot();
@@ -233,7 +237,7 @@
   function map() {                                        // one density map at a time, so the picture keeps up while the handle moves
     if (mapping || !sample.chern) return;
     var s = sample, j = chosen; mapping = true;
-    ask(0, { type: 'state', n: s.n, seed: s.seed, state: j, size: P }).then(function (r) {
+    ask(VIEW, { type: 'state', n: s.n, seed: s.seed, state: j, size: P }).then(function (r) {
       mapping = false;
       if (sample === s) { s.density = r.picture; paint(); }
       if (sample !== s || chosen !== j) map();
@@ -269,18 +273,18 @@
   /* ---- Controls ---- */
   function button() { loop.textContent = looping ? 'Stop' : 'Keep running'; loop.setAttribute('aria-pressed', looping); note.setAttribute('aria-live', looping ? 'off' : 'polite'); }
   form.addEventListener('submit', function (e) { e.preventDefault(); start(true); });
-  loop.addEventListener('click', function () { looping = !looping; streak = 0; clearTimeout(timer); button(); if (looping) start(true); });
+  loop.addEventListener('click', function () { looping = !looping; streak = touched = 0; clearTimeout(timer); button(); if (looping) start(true); });
   form.addEventListener('change', function (e) { if (e.target.name === 'n') { looping = false; button(); plot(); if (busy) { again = true; halt('stopped'); } else start(false); } });
   function ready() { return sample && sample.chern && sample.ok; }
   function nearest(e) { return sample.energies.reduce(function (b, v, j) { return Math.abs(v - e) < Math.abs(sample.energies[b] - e) ? j : b; }, 0); }
-  looks.addEventListener('change', function (e) { describe(); if (e.target.name === 'view') tip(set('view') === '3d' ? 1 : 0); else paint(); });
+  looks.addEventListener('change', function (e) { touched = Date.now(); describe(); if (e.target.name === 'view') tip(set('view') === '3d' ? 1 : 0); else paint(); });
   var due = 0;
-  function rotate(by) { turn = Math.atan2(Math.sin(turn + by), Math.cos(turn + by)); if (!due) due = requestAnimationFrame(function () { due = 0; paint(); }); }
+  function rotate(by) { touched = Date.now(); turn = Math.atan2(Math.sin(turn + by), Math.cos(turn + by)); if (!due) due = requestAnimationFrame(function () { due = 0; paint(); }); }
   canvas.addEventListener('pointerdown', function (e) { if (e.button || lift < 1) return; held = e.clientX; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', function (e) { if (held === null) return; rotate((held - e.clientX) / 130); held = e.clientX; });
   ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, function () { if (held !== null) { held = null; paint(); } }); });
   canvas.addEventListener('keydown', function (e) { var d = { ArrowLeft: 0.12, ArrowRight: -0.12 }[e.key]; if (d && lift === 1) { e.preventDefault(); rotate(d); } });
-  function go(j) { tour++; choose(Math.max(0, Math.min(sample.n - 1, j))); }                          // a visitor's own choice ends the opening run
+  function go(j) { tour++; touched = Date.now(); choose(Math.max(0, Math.min(sample.n - 1, j))); }                          // a visitor's own choice ends the opening run
   back.addEventListener('click', function () { if (ready()) go(chosen - 1); });
   next.addEventListener('click', function () { if (ready()) go(chosen + 1); });
   pick.addEventListener('input', function () { if (ready()) go(nearest(+pick.value)); });          // the handle sits under the state it picks
