@@ -35,26 +35,46 @@
   nav { display: flex; gap: 28px; flex-wrap: wrap; }
   nav a { font-size: 15px; text-decoration: none; color: var(--muted); padding: 8px 0; }
   nav a:hover { color: var(--accent); }
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 60px; align-items: center; align-content: center; flex: 1; padding: 50px 0 70px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 60px; align-items: center; align-content: center; flex: 1; padding: 50px 0 70px; }
   h1 { font: 400 60px/1.05 Georgia, serif; letter-spacing: -.028em; margin: 0 0 20px; color: var(--heading); }
   p { margin: 0 0 14px; max-width: 560px; font-size: 1.25rem; line-height: 1.5; }
   .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
   .links a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; font-size: .9375rem; border: 1px solid #ffffff42; border-radius: 5px; background: #ffffff12; color: #fff; font-weight: 500; text-decoration: none; transition: background-color .15s ease, color .15s ease; }
   .links .primary { border-color: transparent; background: #e8f0e4; color: #17352a; font-weight: 600; } .links a:hover { background: #fff; color: #17352a; }
-  .vacancy { display: block; width: 250px; } .vacancy svg { display: block; width: 100%; height: auto; }
-  .atom { opacity: 0; transform: translateY(-14px); transition: opacity .25s, transform .35s cubic-bezier(.2,.8,.3,1); }
-  main:has(.vacancy:hover, .primary:hover, .primary:focus-visible) .atom { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .atom { transition: none; transform: none; } }
+  /* The lattice. Everything in it is measured in the drawing's own units; --k is the size of one unit. */
+  .play { --k: 1.12px; width: calc(320 * var(--k)); }
+  .lab { position: relative; } .lab svg { display: block; width: 100%; height: auto; }
+  .bonds { fill: none; stroke: #64856f; stroke-width: 2.5; stroke-linecap: round; }
+  .bonds.new { opacity: 0; transition: opacity .25s; }
+  .near circle { transform: translate(var(--nx), var(--ny)); transition: transform .5s cubic-bezier(.3,1.9,.5,1); }
+  .gap { fill: var(--bg); stroke: #c3aef0; stroke-width: 2.2; stroke-dasharray: 4 3.6; transition: fill .15s, opacity .25s; }
+  .close .gap { fill: #c3aef04d; stroke-dasharray: none; }
+  .filled .bonds.new { opacity: 1; } .filled .gap { opacity: 0; } .filled .near circle { transform: none; }
+  .loose { --dx: 0; --dy: 0; position: absolute; left: calc(var(--left) * var(--k)); top: calc(254 * var(--k)); width: calc(62 * var(--k)); height: calc(62 * var(--k)); margin: calc(-31 * var(--k)) 0 0 calc(-31 * var(--k)); padding: 0; border: 0; border-radius: 5px; background: none; color: var(--ink); font: 500 .875rem/1 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k))); transition: transform .42s cubic-bezier(.3,1.35,.5,1); }
+  .loose[hidden] { display: none; }
+  .boron { --left: 33; --c: #a8c89a; } .carbon { --left: 287; --c: #9dbbd2; }
+  .loose i { position: absolute; left: 50%; top: 50%; width: calc(21 * var(--k)); height: calc(21 * var(--k)); margin: calc(-10.5 * var(--k)) 0 0 calc(-10.5 * var(--k)); border: 1px solid transparent; border-radius: 50%; background: var(--c); background-clip: border-box; transition: box-shadow .3s, scale .15s; }
+  .loose span { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; transition: opacity .15s; }
+  .loose:not(.in):hover i { box-shadow: 0 0 0 4px #ffffff2e; }
+  .loose.held { z-index: 2; cursor: grabbing; transition: none; } .loose.held i { scale: 1.12; }
+  .loose.held span, .loose.in span { opacity: 0; }
+  .carbon.in i { box-shadow: 0 0 0 5px #c3aef03d, 0 0 26px 9px #c3aef0b3; }
+  .note { min-height: 5.8rem; margin-top: 14px; text-align: center; }
+  .note p { max-width: none; margin: 0; font-size: 1rem; line-height: 1.5; color: var(--muted); } .note #result { color: var(--ink); text-wrap: balance; }
+  .undo { min-height: 44px; padding: 6px 10px; border: 0; background: none; color: var(--accent); font: inherit; font-size: .9375rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; } .undo:hover { color: #fff; text-decoration-thickness: 2px; }
+  @media (max-width: 960px) { .play { --k: 1px; } main { gap: 36px; } }
+  @media (prefers-reduced-motion: reduce) { .loose, .loose *, .near circle, .bonds.new, .gap { transition: none; } }
   footer span a { margin-left: 20px; }
   footer { position: relative; display: flex; justify-content: space-between; gap: 6px 15px; flex-wrap: wrap; padding: 22px 0 30px; font-size: .9375rem; color: var(--muted); }
   @media (max-width: 600px) {
     .wrap { width: calc(100% - 32px); }
     header { flex-wrap: wrap; gap: 6px 20px; padding: 16px 0 12px; }
     nav { gap: 4px 20px; }
-    main { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 26px; padding: 32px 0 50px; }
-    .vacancy { width: 132px; }
-    h1 { font-size: 40px; }
+    main { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 30px; padding: 30px 0 40px; }
+    .play { margin: 0 auto; }
+    h1 { font-size: 40px; margin-bottom: 14px; } main p { font-size: 1.125rem; } .links { margin-top: 18px; } .links a { min-height: 44px; }
   }
+  @media (max-width: 351px) { .play { --k: .9px; } .note { min-height: 7.25rem; } }
 </style>
 </head>
 <body>
@@ -79,19 +99,91 @@
       <a href="/documents/edward-deleu-cv.pdf">CV</a>
     </div>
   </div>
-  <a class="vacancy" href="/" tabindex="-1" aria-hidden="true"><svg viewBox="22 10 156 176" width="250" height="282">
-    <path d="M100 30 160.6 65v70L100 170 39.4 135V65Z" fill="none" stroke="#64856f" stroke-width="3" stroke-linejoin="round"/>
-    <g fill="#a8c89a"><circle cx="160.6" cy="135" r="12"/><circle cx="39.4" cy="135" r="12"/></g>
-    <g fill="#e3b291"><circle cx="160.6" cy="65" r="10"/><circle cx="100" cy="170" r="10"/><circle cx="39.4" cy="65" r="10"/></g>
-    <circle cx="100" cy="30" r="12" fill="#17352a" stroke="#c3aef0" stroke-width="2.5" stroke-dasharray="4 4"/>
-    <circle class="atom" cx="100" cy="30" r="12" fill="#a8c89a"/>
-  </svg></a>
+  <div class="play">
+  <div class="lab" id="lab">
+    <svg viewBox="0 0 320 290" role="img" aria-label="A small sheet of hexagonal boron nitride with one boron atom missing near the middle">
+      <path class="bonds" d="M31.8 87L31.8 124 M31.8 87L63.9 68.5 M31.8 124L63.9 142.5 M63.9 31.5L63.9 68.5 M63.9 31.5L95.9 13 M63.9 68.5L95.9 87 M63.9 142.5L63.9 179.5 M63.9 142.5L95.9 124 M63.9 179.5L95.9 198 M95.9 13L128 31.5 M95.9 87L95.9 124 M95.9 87L128 68.5 M95.9 124L128 142.5 M95.9 198L95.9 235 M95.9 198L128 179.5 M95.9 235L128 253.5 M128 31.5L128 68.5 M128 31.5L160 13 M128 68.5L160 87 M128 142.5L128 179.5 M128 179.5L160 198 M128 253.5L160 235 M160 13L192 31.5 M160 87L192 68.5 M160 198L160 235 M160 198L192 179.5 M160 235L192 253.5 M192 31.5L192 68.5 M192 31.5L224.1 13 M192 68.5L224.1 87 M192 142.5L192 179.5 M192 142.5L224.1 124 M192 179.5L224.1 198 M192 253.5L224.1 235 M224.1 13L256.1 31.5 M224.1 87L224.1 124 M224.1 87L256.1 68.5 M224.1 124L256.1 142.5 M224.1 198L224.1 235 M224.1 198L256.1 179.5 M256.1 31.5L256.1 68.5 M256.1 68.5L288.2 87 M256.1 142.5L256.1 179.5 M256.1 142.5L288.2 124 M288.2 87L288.2 124"/>
+      <path class="bonds new" d="M160 124L128 142.5 M160 124L160 87 M160 124L192 142.5"/>
+      <g fill="#a8c89a"><circle cx="95.9" cy="13" r="10.5"/><circle cx="160" cy="13" r="10.5"/><circle cx="224.1" cy="13" r="10.5"/><circle cx="63.9" cy="68.5" r="10.5"/><circle cx="128" cy="68.5" r="10.5"/><circle cx="192" cy="68.5" r="10.5"/><circle cx="256.1" cy="68.5" r="10.5"/><circle cx="31.8" cy="124" r="10.5"/><circle cx="95.9" cy="124" r="10.5"/><circle cx="224.1" cy="124" r="10.5"/><circle cx="288.2" cy="124" r="10.5"/><circle cx="63.9" cy="179.5" r="10.5"/><circle cx="128" cy="179.5" r="10.5"/><circle cx="192" cy="179.5" r="10.5"/><circle cx="256.1" cy="179.5" r="10.5"/><circle cx="95.9" cy="235" r="10.5"/><circle cx="160" cy="235" r="10.5"/><circle cx="224.1" cy="235" r="10.5"/></g>
+      <g fill="#e3b291"><circle cx="63.9" cy="31.5" r="8.5"/><circle cx="128" cy="31.5" r="8.5"/><circle cx="192" cy="31.5" r="8.5"/><circle cx="256.1" cy="31.5" r="8.5"/><circle cx="31.8" cy="87" r="8.5"/><circle cx="95.9" cy="87" r="8.5"/><circle cx="224.1" cy="87" r="8.5"/><circle cx="288.2" cy="87" r="8.5"/><circle cx="63.9" cy="142.5" r="8.5"/><circle cx="256.1" cy="142.5" r="8.5"/><circle cx="95.9" cy="198" r="8.5"/><circle cx="160" cy="198" r="8.5"/><circle cx="224.1" cy="198" r="8.5"/><circle cx="128" cy="253.5" r="8.5"/><circle cx="192" cy="253.5" r="8.5"/></g>
+      <g class="near" fill="#e3b291"><circle cx="128" cy="142.5" r="8.5" style="--nx:-2.59px;--ny:1.50px"/><circle cx="160" cy="87" r="8.5" style="--nx:0.00px;--ny:-3.00px"/><circle cx="192" cy="142.5" r="8.5" style="--nx:2.59px;--ny:1.50px"/></g>
+      <circle class="gap" cx="160" cy="124" r="10.5"/>
+    </svg>
+    <button class="loose boron" type="button" aria-label="Boron atom" aria-pressed="false" aria-describedby="how" hidden><i></i><span>Boron</span></button>
+    <button class="loose carbon" type="button" aria-label="Carbon atom" aria-pressed="false" aria-describedby="how" hidden><i></i><span>Carbon</span></button>
+  </div>
+  <div class="note">
+    <p id="how" hidden>Drag or tap an atom to fill the gap.</p>
+    <p id="result" role="status"></p>
+    <button class="undo" type="button" hidden>Take the atom out</button>
+  </div>
+  </div>
 </main>
 
 <footer class="wrap">
   <span>Edward Deleu <a href="mailto:edeleu@stanford.edu">edeleu@stanford.edu</a></span>
   <a href="/">Home</a>
 </footer>
+<script>
+/* The missing atom. Drag boron or carbon into the vacancy, or click, tap, or press Enter on one. Without this script the drawing stays still and the atoms are hidden. */
+(function () {
+  'use strict';
+  var GAP = [160, 124], HOME = 254, REACH = 30;       // the drawing's own units
+  var lab = document.getElementById('lab'), how = document.getElementById('how'), result = document.getElementById('result'),
+      undo = document.querySelector('.undo'), atoms = Array.prototype.slice.call(document.querySelectorAll('.loose')), inside = null;
+  var SAY = {
+    boron: 'The lattice is whole again. The page is still missing, though.',
+    carbon: 'That makes a carbon defect in hBN. <a href="/projects.html#hbn">Carbon defects are what I study</a> for my PhD.'
+  };
+  function left(b) { return b.classList.contains('boron') ? 33 : 287; }
+  function move(b, x, y) { b.style.setProperty('--dx', x); b.style.setProperty('--dy', y); }
+  function settle(b) {                                // put atom b in the vacancy, or empty the vacancy when b is null
+    inside = b;
+    atoms.forEach(function (o) {
+      var on = o === b;
+      o.classList.toggle('in', on); o.setAttribute('aria-pressed', on);
+      move(o, on ? GAP[0] - left(o) : 0, on ? GAP[1] - HOME : 0);
+    });
+    lab.classList.toggle('filled', !!b); lab.classList.remove('close');
+    how.hidden = !!b; undo.hidden = !b;
+    result.innerHTML = b ? SAY[b.classList.contains('boron') ? 'boron' : 'carbon'] : '';
+  }
+  atoms.forEach(function (b) {
+    var start = null, moved = false;
+    function point(e) { var k = lab.clientWidth / 320; return [(e.clientX - start.x) / k + start.dx, (e.clientY - start.y) / k + start.dy]; }
+    function near(p) { return Math.hypot(left(b) + p[0] - GAP[0], HOME + p[1] - GAP[1]) < REACH; }
+    b.addEventListener('pointerdown', function (e) {
+      if (e.button || start) return;
+      var on = inside === b;
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: on ? GAP[0] - left(b) : 0, dy: on ? GAP[1] - HOME : 0, was: inside };
+      moved = false; b.setPointerCapture(e.pointerId);
+    });
+    b.addEventListener('pointermove', function (e) {
+      if (!start || e.pointerId !== start.id) return;
+      if (!moved) {
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) return;
+        moved = true; b.classList.add('held');
+        if (inside === b) { b.classList.remove('in'); lab.classList.remove('filled'); }
+      }
+      var p = point(e); move(b, p[0], p[1]);
+      lab.classList.toggle('close', near(p));
+    });
+    b.addEventListener('pointerup', function (e) {
+      if (!start || e.pointerId !== start.id) return;
+      var p = point(e), was = start.was; start = null;
+      if (!moved) return;                             // a plain click or tap: the click handler takes it from here
+      b.classList.remove('held');
+      settle(near(p) ? b : was === b ? null : was);
+      setTimeout(function () { moved = false; }, 0);
+    });
+    b.addEventListener('pointercancel', function () { if (!start) return; var was = start.was; start = null; moved = false; b.classList.remove('held'); settle(was); });
+    b.addEventListener('click', function () { if (!moved) settle(inside === b ? null : b); });
+    b.hidden = false;
+  });
+  undo.addEventListener('click', function () { var b = inside; settle(null); if (b) b.focus({ preventScroll: true }); });
+  how.hidden = false;
+})();
+</script>
 <!-- Cloudflare Web Analytics. The token is public by design: it only says which site a visit belongs to. -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e2f0e4f328a748168f9d7797228733a0"}'></script>
 </body>
