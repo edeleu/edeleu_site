@@ -213,6 +213,7 @@
     if (q.type === 'rows') return reply('done', { sum: berry(q.n, V, q.nt, q.from, q.to, function () { reply('row', {}); }) });
     if (!last.states) last.states = states(q.n, V, PI, PI);
     if (q.type === 'open') reply('done', { energies: last.states.energies, picture: landscape(q.n, V, q.size), raw: draw(V.M, V.re, V.im, V.W), rawSize: V.W });      // raw: the potential at the points of an inverse FFT, as in Fig. 1 of the report
+    else if (q.flux) reply('done', { picture: density(q.n, V.M, states(q.n, V, PI + 2 * PI * q.flux, PI).vector(q.state), PI + 2 * PI * q.flux, PI, q.size) });      // flux: how much of a flux quantum is threaded, which turns theta_x
     else reply('done', { picture: density(q.n, V.M, last.states.vector(q.state), PI, PI, q.size) });
   };
 })(typeof self !== 'undefined' ? self : this);

@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="styles.css">
 <script src="site.js" defer></script>
 <script src="quantum-hall.js" defer></script>
+<script src="quantum-hall-strip.js" defer></script>
 </head>
 <body id="top" class="work">
 <a class="skip" href="#main">Skip to content</a>
@@ -279,7 +280,7 @@
         </div>
       </details>
       <details class="more qh" id="qh-demo" hidden>
-        <summary><span class="closed">Run a sample yourself</span><span class="opened">Close the simulation</span></summary>
+        <summary class="qh-door"><span class="closed"><span class="qh-door-copy"><b>Run the simulation yourself</b>Your browser draws a new random landscape, solves for every electron state in it, and finds the few that can carry current.</span><span class="qh-scene"><img src="assets/thumbs/quantum-hall-landscape.webp" width="880" height="700" alt="" loading="lazy"></span><span class="btn">Open the simulation</span></span><span class="opened">Close the simulation</span></summary>
         <div class="more-body">
           <p>This is the same calculation as <a href="https://github.com/edeleu/iqhe-simulation">my research code</a>, small enough for a browser. Each sample draws a new random landscape of disorder, solves for every electron state in it, and computes each state’s Chern number. Most states are localized, with Chern number 0. The few that carry current are extended, and they gather near the middle of the energy band.</p>
           <form class="qh-controls">
@@ -474,6 +475,7 @@
   function openTarget(id) {                 // runs before the browser scrolls, so Back still returns to the reader's own place
     var el = id && document.getElementById(id), fold = el && el.closest('details.fold'), more = el && el.matches('article') && el.querySelector('details.more');
     if (fold) fold.open = true;
+    if (el && el.matches('details')) el.open = true;
     if (more) more.open = true;
   }
   try { openTarget(decodeURIComponent(location.hash.slice(1))); } catch (e) {}

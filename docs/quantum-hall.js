@@ -11,7 +11,7 @@
       API = window.edeleuAPI || '', P = 150, BINS = 48, EMIN = -6, DE = 0.25,
       $ = function (c) { return box.querySelector('.' + c); }, form = $('qh-controls'), run = $('qh-run'), loop = $('qh-loop'), note = $('qh-note'), bar = $('qh-bar'),
       canvas = $('qh-canvas'), levels = $('qh-levels'), pick = $('qh-pick'), words = $('qh-state'), hist = $('qh-hist'), total = $('qh-total'), agree = $('qh-agree'), shareRow = $('qh-share'), looks = $('qh-looks'), key = $('qh-key'), back = $('qh-back'), next = $('qh-next'),
-      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, touched = 0, chosen = 0, held = null, WIDE = 840, HIGH = 840, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false;
+      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, touched = 0, chosen = 0, held = null, WIDE = 1100, HIGH = 1100, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false;
   canvas.width = WIDE; canvas.height = HIGH;
 
   function size() { return +form.elements.n.value; }
