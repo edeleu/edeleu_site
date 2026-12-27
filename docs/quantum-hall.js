@@ -151,10 +151,11 @@
     f.putImageData(im, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(sheet, 0, 0, WIDE, HIGH);
   }
   // 3D: height is the disorder. lift runs from 0, lying flat, to 1.
+  var foot = 0.06;                                        // how far the base lies below the middle height, as a share of the picture
   function solid(g, o) {
     // a coarser surface keeps the turning smooth
     var moving = held !== null || lift < 1 || threading, G = moving ? (o.raw ? o.side : 60) : o.raw ? 2 * o.side : 120, C = G + 1, ca = Math.cos(turn * lift), sa = Math.sin(turn * lift), S = mix(1, 0.62, lift) * WIDE,
-        full = (o.raw ? 0.08 : { 16: 0.13, 32: 0.108, 64: 0.09 }[sample.n]) * S, amp = full * lift, tilt = mix(1, 0.74, lift), deep = 0.06 * WIDE * lift, walls = o.violet ? ['#b9c8b2', '#a9baa2'] : ['#10291f', '#0c221a'],
+        full = (o.raw ? 0.08 : { 16: 0.13, 32: 0.108, 64: 0.09 }[sample.n]) * S, amp = full * lift, tilt = mix(1, 0.74, lift), low = 0, deep, walls = o.violet ? ['#b9c8b2', '#a9baa2'] : ['#10291f', '#0c221a'],
         h = new Float32Array(C * C), e = new Float32Array(C * C), X = new Float32Array(C * C), Y = new Float32Array(C * C),
         i, j, k, a, b, c, x, y, w, f, t, n, nx, ny, L, z, base, base2, col, one;
     for (j = 0; j < C; j++) for (i = 0; i < C; i++) {
@@ -163,6 +164,8 @@
       e[k] = o.d ? 1 - Math.exp(-Math.max(0, at(o.d, P, i / G, j / G)) / (3.2 * o.soft)) : 0;
       X[k] = WIDE / 2 + (x * ca - y * sa) * f; Y[k] = (0.5 - 0.035 * lift) * HIGH + w * tilt * f - h[k] * amp * f / S;
     }
+    for (i = 0; i < C; i++) low = Math.min(low, h[i], h[i * C]);                                             // the base lies below the lowest point of every edge, so no valley cuts through it
+    foot = Math.max(0.06, 0.015 - low * 1.2 * full / WIDE); deep = foot * WIDE * lift;
     g.clearRect(0, 0, WIDE, HIGH); g.lineWidth = 2; g.lineJoin = 'round';                                    // the outline of each tile closes the seams
     for (var J = 0; J < G; J++) for (var I = 0; I < G; I++) {                                                // back to front
       i = sa >= 0 ? I : G - 1 - I; j = ca > 0 ? J : G - 1 - J; k = j * C + i; a = k + 1; b = k + C + 1; c = k + C;
@@ -199,7 +202,7 @@
     }
     // in 3D it lies along the near edge of the block, in the same perspective
     front = Math.abs(ca) >= Math.abs(sa);
-    q = [-1, 1].map(function (d) { var m = d * long / 2, u = front ? m : (sa >= 0 ? 0.5 : -0.5), v = front ? (ca > 0 ? 0.5 : -0.5) : m, w = u * sa + v * ca, f = S / (1 - 0.22 * w); return [WIDE / 2 + (u * ca - v * sa) * f, 0.465 * HIGH + w * 0.74 * f + 0.06 * WIDE + 9 * css]; });
+    q = [-1, 1].map(function (d) { var m = d * long / 2, u = front ? m : (sa >= 0 ? 0.5 : -0.5), v = front ? (ca > 0 ? 0.5 : -0.5) : m, w = u * sa + v * ca, f = S / (1 - 0.22 * w); return [WIDE / 2 + (u * ca - v * sa) * f, 0.465 * HIGH + w * 0.74 * f + foot * WIDE + 9 * css]; });
     g.strokeStyle = ink; g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke();
     text((q[0][0] + q[1][0]) / 2 + (q[1][0] === q[0][0] ? 0 : (q[1][1] - q[0][1]) / (q[1][0] - q[0][0])) * -10 * css, Math.max((q[0][1] + q[1][1]) / 2, 0) + size + 7 * css);
   }

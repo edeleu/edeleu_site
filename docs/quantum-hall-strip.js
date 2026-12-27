@@ -7,12 +7,12 @@
   if (window.frameElement || !scene || !window.Worker || !window.IntersectionObserver || !window.Float32Array || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
 
   var N = 16, SEED = 'be9bca3cf7a1ffd6', STATE = 7, G = 120, C = G + 1, K = 48, SECONDS = 8, STILL = 0.72,      // STILL: the moment in the picture underneath
-      LEFT = 82 / 1600, RIGHT = 1503 / 1600, TOP = 342 / 1600, BOTTOM = 1472 / 1600,                             // the picture's crop (tools/make_doorway.py)
+      LEFT = 82 / 1600, RIGHT = 1503 / 1600, TOP = 342 / 1600, BOTTOM = 1520 / 1600,                             // the picture's crop (tools/make_doorway.py)
       canvas = document.createElement('canvas'), gl, program, spot = {}, frames = [], seen = false, playing = false, phase = STILL, then = 0;
 
   // the same drawing as solid() in quantum-hall.js, with the light and colors worked out for every pixel
   var VERTEX = 'attribute vec2 p; attribute vec3 land; attribute float a, b, low; uniform float mixed; uniform vec2 turn; uniform vec4 crop; varying vec3 v; varying float d, side;' +
-    'void main() { float w = p.x * turn.y + p.y * turn.x, f = .62 / (1. - .22 * w), x = .5 + (p.x * turn.x - p.y * turn.y) * f, y = .465 + w * .74 * f - land.x * .13 * f * (1. - low) + low * .06;' +
+    'void main() { float w = p.x * turn.y + p.y * turn.x, f = .62 / (1. - .22 * w), x = .5 + (p.x * turn.x - p.y * turn.y) * f, y = .465 + w * .74 * f - land.x * .13 * f * (1. - low) + low * .09;' +
     'v = land; d = mix(a, b, mixed); side = low; gl_Position = vec4(2. * (x - crop.x) / (crop.y - crop.x) - 1., 1. - 2. * (y - crop.z) / (crop.w - crop.z), -w, 1.); }',
   FRAGMENT = 'precision highp float; uniform vec2 turn; uniform vec4 wall; varying vec3 v; varying float d, side;' +
     'vec3 ramp(float t) { vec3 c = mix(vec3(23., 53., 42.), vec3(60., 84., 92.), clamp(t / .22, 0., 1.)); c = mix(c, vec3(137., 116., 170.), clamp((t - .22) / .23, 0., 1.)); c = mix(c, vec3(226., 170., 148.), clamp((t - .45) / .25, 0., 1.)); return mix(c, vec3(255., 246., 226.), clamp((t - .7) / .3, 0., 1.)); }' +
