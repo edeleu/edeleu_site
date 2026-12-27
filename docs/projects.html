@@ -188,7 +188,7 @@
             <p><span class="label">Background</span> Single-photon emitters, light sources that release one photon at a time, are building blocks for quantum communication and sensing. Point defects in hBN are among the brightest emitters that operate at room temperature, and carbon-related defects have been linked to several of them. Emitters in hBN are also observed to blink, shift in wavelength, or switch between emission states over time, possibly through structural changes, and the atomic origins of most of them are still debated.</p>
             <p><span class="label">Approach</span> <span class="nw">C₂C₂-3</span> and <span class="nw">C₂C₂-trans</span> have the same composition and differ only by one C ↔ N exchange, yet they are candidates for emitters of very different color. I compute minimum-energy pathways between them to find the barrier for this exchange, first on the ground-state energy surface and then in excited states, to test whether light could drive the conversion.</p>
             <p><span class="label">Methods</span> Ground-state and triplet pathways use density functional theory (PBE, Quantum ESPRESSO) with the nudged elastic band and string methods on large supercells, run on national supercomputing resources. Starting paths are built with image-dependent pair potentials (IDPP) and screened with single-point calculations. The next stage uses GW and the Bethe–Salpeter equation (BerkeleyGW) to describe excitons and, through <span class="nw">excited-state</span> forces, to relax structures and follow reaction paths on the <span class="nw">excited-state</span> surface.</p>
-            <p><span class="label">Why it matters</span> A computed barrier would show whether this exchange can explain observed emitter changes, and whether it could be driven deliberately. More broadly, GW–BSE <span class="nw">excited-state</span> forces are among the most accurate <span class="nw">first-principles</span> tools for excited states but are rarely applied to defect reactions; the next stage of this project tests them on one.</p>
+            <p><span class="label">Why it matters</span> A computed barrier would show whether this exchange can explain observed emitter changes, and whether it could be driven deliberately. The next stage is also a test of GW–BSE <span class="nw">excited-state</span> forces on a defect reaction.</p>
           </div>
           <div class="research-figures">
             <figure class="research-figure">
@@ -206,7 +206,7 @@
     </article>
 
     <article class="project" id="strain-engineering">
-      <a class="thumb" href="assets/figures/tmd-strain.png" aria-label="Open full-resolution figure: WS2 flake model" data-w="1000" data-h="341"><img src="assets/thumbs/tmd-strain-flake.webp" width="720" height="480" alt="Atomic model of a tungsten disulfide flake in top, perspective, and side views." loading="lazy"></a>
+      <a class="thumb photo" href="assets/figures/tmd-strain-bands.svg" aria-label="Open full figure: WS2 bands under strain" data-w="1200" data-h="800"><img src="assets/thumbs/tmd-strain-bands.svg" width="480" height="320" alt="Twenty band structures of monolayer tungsten disulfide, drawn over each other. Compression spreads them one way, in clay, and tension the other, in lilac." loading="lazy"></a>
       <div class="project-copy">
         <h3>Strain engineering of transition metal dichalcogenides</h3>
         <p class="meta"><span class="kind">Senior thesis</span> Princeton ECE, Prof. Saien Xie, <span class="nw">2025–26</span></p>
@@ -222,16 +222,16 @@
           <div class="columns">
             <p><span class="label">Background</span> Monolayer TMDs are direct-bandgap 2D semiconductors that tolerate large mechanical strain, so strain can continuously tune their electronic and optical properties in flexible devices.</p>
             <p><span class="label">Approach</span> I performed density functional theory calculations for MoS₂, MoSe₂, MoTe₂, WS₂, and WSe₂ under biaxial strain from −10% to +10%, and complemented them with uniaxial tensile-strain experiments on monolayer WS₂ using elongation and bending, tracking the optical bandgap with photoluminescence spectroscopy.</p>
-            <p><span class="label">Findings</span> Under tensile strain, WS₂ shows the strongest bandgap tunability, and sulfides are more tunable than selenides and tellurides. Under compression, MoTe₂ responds most. The response is dominated by the conduction band. Bending experiments reached a maximum A-exciton shift of −48.3 meV and, in a separate run with noisier data, an estimated gauge factor of −19.6 meV/%, consistent with the predicted trends. Building on both, the thesis proposes a WS₂/MoSe₂ heterostructure as a platform for <span class="nw">strain-tunable</span> optoelectronics.</p>
+            <p><span class="label">Findings</span> Under tensile strain, WS₂ shows the strongest bandgap tunability, and sulfides are more tunable than selenides and tellurides. Under compression, MoTe₂ responds most. The conduction band dominates the response, except in compressed MoTe₂, where the valence band does. In the lab, bending shifted the A exciton of WS₂ by up to −48.3 meV, more than the median of −42.85 meV in the uniaxial WS₂ experiments I surveyed. A separate run with noisier data gave an estimated gauge factor of −19.6 meV/%, which has the predicted sign but is about half of what other experiments report. Building on both, the thesis proposes a WS₂/MoSe₂ heterostructure as a platform for <span class="nw">strain-tunable</span> optoelectronics.</p>
           </div>
-          <p class="focus"><span class="label">Figure</span> <span class="cap">Schematic of a triangular monolayer WS₂ flake in top, perspective, and side views. From the thesis poster.</span></p>
+          <p class="focus"><span class="label">Figure</span> <span class="cap">Calculated bands of monolayer WS₂ from 10% compression (clay) to 9% tension (lilac), with the unstrained bands in black. Tension lowers the conduction band at K and narrows the gap. Redrawn from Fig. 3.9 of the thesis.</span> See also the <a href="assets/figures/tmd-strain.png">atomic model of a flake</a>.</p>
           <p class="focus"><span class="label">Keywords</span> VASP, DFT (including hybrid functionals), photoluminescence spectroscopy, uniaxial strain (elongation, bending)</p><p class="related">Related: <a href="#tmd-mlip">Machine-learning potentials for strained TMDs</a>, a separate course project on the same materials.</p>
         </div>
       </details>
     </article>
 
     <article class="project" id="tmd-mlip">
-      <a class="thumb" href="assets/figures/tmd-mlip.png" aria-label="Open full-resolution figure: WS2/WSe2 heterostructure" data-w="1981" data-h="933"><img src="assets/thumbs/tmd-mlip-card.webp" width="960" height="430" alt="Perspective view of a relaxed 252-atom WS2/WSe2 lateral heterostructure, shown as a repeated supercell with alternating WSe2 and WS2 regions." loading="lazy"></a>
+      <a class="thumb photo" href="assets/figures/tmd-mlip.png" aria-label="Open full-resolution figure: WS2/WSe2 heterostructure" data-w="1981" data-h="933"><img src="assets/thumbs/tmd-mlip-close.webp" width="720" height="480" alt="Perspective view of a relaxed 252-atom WS2/WSe2 lateral heterostructure, shown as a repeated supercell with alternating WSe2 and WS2 regions." loading="lazy"></a>
       <div class="project-copy">
         <h3>Machine-learning potentials for strained TMDs</h3>
         <p class="meta"><span class="kind">Course project</span> Princeton CBE/MSE 423, Prof. Andrew Rosen, Spring 2026</p>
@@ -247,7 +247,7 @@
           <div class="columns">
             <p><span class="label">Background</span> DFT becomes costly for large supercells and dense strain grids, which limits computational studies of TMD alloys, heterostructures, and strain. MLIPs aim for near-DFT accuracy at much lower cost.</p>
             <p><span class="label">Approach</span> I benchmarked several recent MLIPs against DFT and experiment on the five TMDs studied in my thesis, used the most accurate model to relax a 252-atom WS₂/WSe₂ lateral heterostructure, and compared two <span class="nw">machine-learning</span> workflows against DFT for bandgaps under biaxial strain.</p>
-            <p><span class="label">Findings</span> All MLIPs gave structures of DFT quality, with average RMSDs below 0.1 Å relative to experimental unit cells. TensorNet-MatPES-r²SCAN was the most accurate and relaxed the heterostructure in 55 optimization steps. A density-of-states model with bandgap prediction (PET-MAD-DOS) captured qualitative trends but not quantitative values, whereas MLIP relaxation followed by a single static DFT calculation closely reproduced the all-DFT strain–bandgap trends.</p>
+            <p><span class="label">Findings</span> All MLIPs gave structures of DFT quality, with average RMSDs below 0.1 Å relative to experimental unit cells. The most accurate, TensorNet-MatPES-r²SCAN, was also among the smallest, with 838,000 parameters, and came slightly closer to experiment than PBE (0.058 Å against 0.069 Å). For bandgaps, a machine-learned density-of-states model (PET-MAD-DOS) captured the trends but often not the values. For MoS₂, relaxing with an MLIP and then running one static DFT calculation closely reproduced the all-DFT curve.</p>
           </div>
           <p class="focus"><span class="label">Figure</span> <span class="cap">A 252-atom WS₂/WSe₂ lateral heterostructure, relaxed with TensorNet-MatPES-r²SCAN, the most accurate <span class="nw">machine-learning</span> potential tested, and shown as a repeated supercell. From the report (Fig. 2).</span></p>
           <p class="focus"><span class="label">Keywords</span> MLIPs, DFT benchmarking, strain–bandgap modeling, lateral heterostructures</p><p class="related">Related: <a href="#strain-engineering">Strain engineering of transition metal dichalcogenides</a>, my senior thesis.</p>
@@ -256,7 +256,7 @@
     </article>
 
     <article class="project" id="quantum-hall">
-      <a class="thumb" href="assets/figures/quantum-hall.png" data-original="documents/quantum-hall-potential.pdf" aria-label="Open full-resolution figure: disorder potential" data-w="2400" data-h="1741"><img src="assets/thumbs/quantum-hall-card.webp" width="931" height="571" alt="Surface plot of a random disorder potential used in the simulations." loading="lazy"></a>
+      <a class="thumb photo" href="assets/figures/quantum-hall-state.webp" aria-label="Open full figure: one electron state over random disorder" data-w="1600" data-h="1600"><img src="assets/thumbs/quantum-hall-state.webp" width="960" height="640" alt="One electron state, glowing, over random disorder, seen from above." loading="lazy"></a>
       <div class="project-copy">
         <h3>Chern number statistics in the lowest Landau level</h3>
         <p class="meta"><span class="kind">Research</span> Princeton ECE 398, Prof. Ravindra Bhatt, <span class="nw">2024–25</span></p>
@@ -273,10 +273,10 @@
           <div class="columns">
             <p><span class="label">Background</span> In the integer quantum Hall effect, extended states carry a nonzero Chern number, a topological invariant, while localized states have zero Chern number. Random matrix theory offers a complementary, statistical description of the same spectrum.</p>
             <p><span class="label">Approach</span> I simulated disordered lowest-Landau-level systems with up to 2,048 states and computed a Chern number for every state. My Python, CuPy, and Numba pipelines ran on Princeton’s research computing clusters; over the full project, which continued after the report, they used about 447k CPU-hours and 7k GPU-hours.</p>
-            <p><span class="label">Findings</span> Level spacings cross over from Gaussian unitary ensemble statistics at the band center to Poisson statistics at the band edges. Restricting to states of the same Chern number reveals intermediate statistics, shaped by interspersed states with different Chern numbers and by repulsion between extended states. A manuscript with R. Samajdar and R. Bhatt is in preparation.</p>
+            <p><span class="label">Findings</span> As a check, the simulations give a localization-length exponent of 2.4830 ± 0.0035, matching the published value of 2.48. Level spacings cross over from Gaussian unitary ensemble statistics at the band center to Poisson statistics at the band edges. Restricting to states of the same Chern number reveals intermediate statistics, shaped by interspersed states with different Chern numbers and by repulsion between extended states. A manuscript with R. Samajdar and R. Bhatt is in preparation.</p>
           </div>
-          <p class="focus"><span class="label">Figure</span> <span class="cap">One random disorder potential V(r) of the kind used to simulate electrons in the lowest Landau level.</span></p>
-          <p class="focus"><span class="label">Keywords</span> Python, CuPy / Numba, HPC (Slurm), random matrix theory, scaling analysis</p>
+          <p class="focus"><span class="label">Figure</span> <span class="cap">One electron state in a small sample, from the simulation below, seen from above. The relief is the random disorder, and the glow is where the electron is likely to be.</span> See also a <a href="assets/figures/quantum-hall.png">raw disorder potential</a>.</p>
+          <p class="focus"><span class="label">Keywords</span> Python, CuPy / Numba, HPC (Slurm), random matrix theory, scaling analysis</p>
         </div>
       </details>
       <details class="more qh" id="qh-demo" hidden>
@@ -336,7 +336,7 @@
     <p class="section-intro">Two projects from the same Princeton course: one with hands-on measurements, one a literature review.</p>
 
     <article class="project clay" id="mse505-lab">
-      <a class="thumb photo" href="assets/figures/mse505-lab.png" aria-label="Open full-resolution figure: butterfly-wing topography" data-w="1201" data-h="359"><img src="assets/thumbs/mse505-wing.webp" width="435" height="290" alt="Butterfly-wing topography: a confocal height map and its 3D reconstruction." loading="lazy"></a>
+      <a class="thumb photo" href="assets/figures/mse505-sem.png" aria-label="Open full-resolution figure: butterfly-wing scales under an electron microscope" data-w="1025" data-h="943"><img src="assets/thumbs/mse505-sem.webp" width="720" height="480" alt="Overlapping rows of butterfly-wing scales, each covered in fine ridges, under a scanning electron microscope." loading="lazy"></a>
       <div class="project-copy">
         <h3>Materials characterization lab</h3>
         <p class="meta"><span class="kind">Course project</span> Princeton MSE 505, Prof. Nan Yao, Spring 2025</p>
@@ -352,14 +352,14 @@
             <p><span class="label">Approach</span> I used confocal laser-scanning microscopy for 3D topography, scanning electron microscopy with EDS for fine structure and elemental composition, X-ray diffraction for crystallography, and transmission electron and atomic force microscopy for nanoscale imaging.</p>
             <p><span class="label">Findings</span> Imaging butterfly-wing scales by confocal microscopy, SEM, and AFM shows how optical, electron, and scanning-probe methods differ in resolution, contrast, and sample preparation; XRD identified an unknown powder as a rutile–corundum mixture, and TEM imaged a standard specimen of sputtered gold particles. All measurements were performed at Princeton’s Imaging and Analysis Center.</p>
           </div>
-          <p class="focus"><span class="label">Figure</span> <span class="cap">Butterfly-wing scales imaged by confocal microscopy: (a) height map and (b) 3D reconstruction of a 1.40 × 1.05 mm area.</span></p>
-          <p class="focus"><span class="label">Keywords</span> Confocal, SEM / EDS, XRD, TEM, AFM</p>
+          <p class="focus"><span class="label">Figure</span> <span class="cap">Butterfly-wing scales under a scanning electron microscope at 475× magnification. From the report (Fig. 6).</span> See also their <a href="assets/figures/mse505-lab.png">height map by confocal microscopy</a>.</p>
+          <p class="focus"><span class="label">Keywords</span> Confocal, SEM / EDS, XRD, TEM, AFM</p>
         </div>
       </details>
     </article>
 
     <article class="project clay" id="helium-ion-microscopy">
-      <a class="thumb" href="assets/figures/mse505-him.png" aria-label="Open full-resolution figure: wavelength comparison" data-w="1201" data-h="684"><img src="assets/thumbs/mse505-him-card.webp" width="960" height="553" alt="Plot comparing electron and ion wavelengths against accelerating voltage." loading="lazy"></a>
+      <a class="thumb photo" href="assets/figures/mse505-him-plot.svg" aria-label="Open full figure: wavelength comparison" data-w="1200" data-h="760"><img src="assets/thumbs/mse505-him-plot.svg" width="480" height="320" alt="Plot of wavelength against accelerating voltage. At 30 kV, a helium ion’s wavelength is 84 times shorter than an electron’s." loading="lazy"></a>
       <div class="project-copy">
         <h3>Helium ion microscopy: a review</h3>
         <p class="meta"><span class="kind">Course project</span> Princeton MSE 505, Prof. Nan Yao, Spring 2025</p>
@@ -375,7 +375,7 @@
             <p><span class="label">Scope</span> The review traces the development of the technique, then covers the gas field ion source and ion optics; beam–sample interactions; imaging with secondary electrons, backscattered ions, and ionoluminescence; and analytical modes such as secondary-ion mass spectrometry, with comparisons to SEM. It closes with applications and an outlook.</p>
             <p><span class="label">Note</span> This is a literature-based study; no HIM measurements were performed.</p>
           </div>
-          <p class="focus"><span class="label">Figure</span> <span class="cap">De Broglie wavelength of electrons and of He⁺, Ne⁺, and Ga⁺ ions versus accelerating voltage. At the same accelerating voltage, a helium ion’s wavelength is about 85 times shorter than an electron’s, one reason helium ion microscopy can image at high resolution.</span></p>
+          <p class="focus"><span class="label">Figure</span> <span class="cap">De Broglie wavelength of electrons and of He⁺, Ne⁺, and Ga⁺ ions versus accelerating voltage. At 30 kV, a helium ion’s wavelength is 84 times shorter than an electron’s, one reason helium ion microscopy can image at high resolution. Redrawn from Fig. 2 of the review.</span></p>
           <p class="focus"><span class="label">Keywords</span> Ion optics, beam–sample interactions, imaging contrast, analytical methods</p>
         </div>
       </details>
@@ -432,7 +432,7 @@
           <div class="columns">
             <p><span class="label">Background</span> Core loss in magnetic components depends on intertwined factors: temperature, frequency, DC bias, and waveform shape. Empirical models such as the Steinmetz equation have limited accuracy, and earlier neural-network approaches required a large model and dataset for each material.</p>
             <p><span class="label">Approach</span> I trained a shared transformer-based feature extractor on six materials from the open-source MagNet database (about 950k augmented sequences), with small material-specific networks mapping its features to core loss. New materials are added by transfer learning with the extractor held fixed.</p>
-            <p><span class="label">Findings</span> Each material requires only 573 parameters beyond the 14,864-parameter shared network, with about 1.3% average error across soft ferrites; transfer learning reaches high accuracy with only hundreds of data points. The work was published at IEEE APEC 2024, and the poster received the Andlinger Center’s Undergraduate Presentation Award.</p>
+            <p><span class="label">Findings</span> Each material requires only 573 parameters beyond the 14,864-parameter shared network, with about 1.3% average error across soft ferrites; transfer learning reaches high accuracy with only hundreds of data points. The work was published at IEEE APEC 2024, and the poster received the Andlinger Center’s Undergraduate Presentation Award. I also prepared datasets and toolkits for the international 2023 MagNet Challenge on core-loss modeling, including evaluation metrics adopted by more than 20 participating universities.</p>
           </div>
           <p class="focus"><span class="label">Figure</span> <span class="cap">Framework architecture: a shared feature extractor reads the flux waveform B(t) and operating conditions; compact material-specific networks predict core loss, and new materials are added by transfer learning.</span></p>
           <p class="focus"><span class="label">Keywords</span> PyTorch, transformers, transfer learning, Optuna</p>
