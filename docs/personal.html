@@ -48,7 +48,7 @@
   <div class="bio">
     <h1>Personal</h1>
     <p class="lead">When I’m not at a computer, I’m usually cycling, baking, or cooking.</p>
-    <p class="now" hidden></p>
+    <p class="now"></p>
   </div>
   <svg class="band-route" viewBox="0 0 524 225" width="524" height="225" aria-hidden="true"><defs><path id="rp" d="M62.0 125.4L64.0 125.4L68.8 121.1L70.8 120.8L76.5 123.7L86.0 109.4L94.7 115.7L109.9 92.9L109.2 90.9L110.1 88.9L127.3 66.9L128.9 65.4L134.8 65.4L136.4 66.9L138.5 66.9L145.5 62.3L151.8 62.0L152.1 66.3L150.9 70.3L151.6 72.3L178.8 105.1L180.9 104.9L185.4 100.0L192.7 95.7L198.6 98.6L204.5 96.9L221.7 98.0L222.9 99.7L221.0 105.7L222.9 106.9L225.1 106.9L228.5 104.6L234.2 98.6L253.3 96.3L255.3 96.9L258.5 109.4L259.8 110.9L260.3 113.1L261.9 114.3L264.6 106.6L264.8 100.0L266.9 99.1L277.3 102.6L291.4 97.1L295.5 96.6L300.5 108.3L301.8 114.6L306.6 121.7L310.9 122.0L319.1 119.7L338.1 122.0L339.9 123.4L354.5 127.1L356.3 128.3L356.5 130.6L357.9 132.3L377.6 140.6L381.5 139.4L379.6 135.4L381.9 132.0L383.0 128.0L385.1 127.7L393.5 118.0L385.1 127.7L383.0 127.7L381.9 131.7L379.6 135.1L381.2 139.1L376.2 142.8L380.1 141.1L386.4 142.8L390.8 142.8L411.9 146.6L413.7 147.7L424.3 148.6L428.2 149.7L447.5 150.3L447.7 162.8L451.6 161.7L460.6 156.3L462.0 154.6"/><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="62" x2="462" y1="0" y2="0"><stop stop-color="#a8c89a"/><stop offset=".52" stop-color="#e3b291"/><stop offset="1" stop-color="#c3aef0"/></linearGradient></defs>
       <g fill="none" stroke-linejoin="round" stroke-linecap="round"><use href="#rp" stroke="#1f4033" stroke-width="121.2"/><use href="#rp" stroke="#17352a" stroke-width="118.8"/><use href="#rp" stroke="#25493a" stroke-width="91.2"/><use href="#rp" stroke="#17352a" stroke-width="88.8"/><use href="#rp" stroke="#2d5344" stroke-width="63.2"/><use href="#rp" stroke="#17352a" stroke-width="60.8"/><use href="#rp" stroke="#37604f" stroke-width="37.2"/><use href="#rp" stroke="#17352a" stroke-width="34.8"/><use href="#rp" stroke="url(#rg)" stroke-width="3"/></g><circle cx="62.0" cy="125.4" r="5.5" fill="#17352a" stroke="#a8c89a" stroke-width="2.5"/><circle cx="255.8" cy="98.3" r="4" fill="#fff"/><circle cx="462.0" cy="154.6" r="5.5" fill="#c3aef0"/></svg>
@@ -380,7 +380,7 @@
     add('script', { src: lib + 'js', integrity: 'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj', onload: startMap });
   }
   if (window.IntersectionObserver) {
-    var near = new IntersectionObserver(function (seen) { if (seen.some(function (e) { return e.isIntersecting; })) { near.disconnect(); loadMap(); } }, { rootMargin: '400px 0px' });
+    var near = new IntersectionObserver(function (seen) { if (seen.some(function (e) { return e.isIntersecting; })) { near.disconnect(); loadMap(); } }, { rootMargin: '0px' });
     near.observe(mapEl);
   } else loadMap();
 
@@ -473,7 +473,7 @@
         el.setAttribute('role', 'button'); el.setAttribute('aria-label', label);
         if (html) el.innerHTML = html;
         var m = new maplibregl.Marker({ element: el }).setLngLat(lngLat)
-          .setPopup(new maplibregl.Popup({ offset: 16, closeButton: false, className: 'ride-popup', maxWidth: '240px' }).setHTML(popupHtml))
+          .setPopup(new maplibregl.Popup({ offset: 16, anchor: cls === 'photo' ? 'top' : undefined, closeButton: false, className: 'ride-popup', maxWidth: '240px' }).setHTML(popupHtml))
           .addTo(map);
         el.setAttribute('aria-label', label);
         return m;

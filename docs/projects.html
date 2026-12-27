@@ -471,21 +471,13 @@
 <script>
 /* Optional enhancement: when arriving at a project link (e.g. from Home), open its section and "More detail". */
 (function () {
-  function openTarget() {
-    var id;
-    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
-    var el = id && document.getElementById(id);
-    if (!el) return;
-    var fold = el.closest('details.fold');
+  function openTarget(id) {                 // runs before the browser scrolls, so Back still returns to the reader's own place
+    var el = id && document.getElementById(id), fold = el && el.closest('details.fold'), more = el && el.matches('article') && el.querySelector('details.more');
     if (fold) fold.open = true;
-    if (el.matches('article')) {
-      var more = el.querySelector('details.more');
-      if (more) more.open = true;
-    }
-    el.scrollIntoView();
+    if (more) more.open = true;
   }
-  openTarget();
-  window.addEventListener('hashchange', openTarget);
+  try { openTarget(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) openTarget(a.getAttribute('href').slice(1)); });
 })();
 </script>
 </body>

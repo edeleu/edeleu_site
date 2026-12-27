@@ -70,6 +70,9 @@
     for (; d; d = d.parentElement.closest('details')) d.open = true;
   });
 
+  /* ---- Safari prints pictures it hasn't loaded yet as empty boxes: load them all first ---- */
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; }); });
+
   /* ---- Copy button for BibTeX entries ---- */
   if (navigator.clipboard && navigator.clipboard.writeText) {
     document.querySelectorAll('.bibtex pre').forEach(function (pre) {
@@ -136,7 +139,7 @@
     dlg = make('dialog', 'viewer'); dlg.setAttribute('aria-label', 'Image viewer');
     var close = button('viewer-close', 'Close', 'M6 6l12 12M18 6L6 18'), text = make('span', 'viewer-text');
     fig = make('figure', 'viewer-figure'); foot = make('figcaption', 'viewer-caption');
-    img = make('img', 'viewer-image'); img.src = BLANK; cap = make('span', 'viewer-words'); count = make('span', 'viewer-count'); text.append(cap, count); text.setAttribute('aria-live', 'polite'); orig = make('a', 'viewer-original');
+    img = make('img', 'viewer-image'); img.src = BLANK; cap = make('span', 'viewer-words'); count = make('span', 'viewer-count'); text.append(cap, ' ', count); text.setAttribute('aria-live', 'polite'); orig = make('a', 'viewer-original');
     prev = button('viewer-prev', 'Previous image', 'M15 5l-7 7 7 7'); next = button('viewer-next', 'Next image', 'M9 5l7 7-7 7');
     foot.append(text, orig); fig.append(img, foot); dlg.append(close, prev, fig, next); document.body.append(dlg);
     close.addEventListener('click', function () { dlg.close(); });
@@ -175,6 +178,7 @@
     set = grid ? Array.prototype.slice.call((a.closest('.pfold-body') || grid).querySelectorAll('.photo-grid a[href]')) : [a];
     dlg.classList.toggle('single', set.length < 2);
     document.documentElement.classList.add('viewing');
+    a.focus({ preventScroll: true });                      // Safari doesn't focus a clicked link, so the viewer had nothing to hand focus back to
     dlg.showModal(); show(set.indexOf(a));
   });
 })();

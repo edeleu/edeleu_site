@@ -259,7 +259,7 @@
   function valid(r) { if (!r.ok) throw new Error(r.status); return r.json(); }
   function fetchShared() {
     if (!API) return;
-    fetch(API + '/qh/summary').then(valid).then(function (d) { shared = d; offline = false; plot(); }, function () { offline = !shared; plot(); });
+    fetch(API + '/qh/summary').then(valid).then(function (d) { if (!d.sizes) throw new Error('no sizes'); return d; }).then(function (d) { shared = d; offline = false; plot(); }, function () { offline = !shared; plot(); });
   }
   function send(s) {
     if (Date.now() < quiet) { s.full = true; tell(s); return; }                              // it was full a moment ago: don't keep asking
