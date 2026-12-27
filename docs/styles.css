@@ -468,6 +468,21 @@ footer span { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .viewer[open] { grid-template: minmax(0, 1fr) auto / 1fr 1fr; } .viewer-figure { grid-area: 1 / 1 / 2 / 3; padding: 58px 16px 8px; }
   .viewer-prev { grid-area: 2 / 1; justify-self: end; margin: 0 14px 14px; } .viewer-next { grid-area: 2 / 2; justify-self: start; margin: 0 14px 14px; }
 }
+@media (max-width: 600px) {
+  .long { display: none; }
+  /* contact: email and CV share a row; the five profiles are one row of tiles, icon over name */
+  .contact { grid-template-columns: repeat(10, minmax(0, 1fr)); } .contact .btn { grid-column: span 2; } .contact .email { grid-column: span 7; } .contact .btn.solid:not(.email) { grid-column: span 3; }
+  .contact .btn:not(.solid) { flex-direction: column; gap: 5px; min-height: 58px; padding: 8px 2px 7px; font-size: var(--tag); line-height: 1.2; }
+  .bar:not(.contact) p { margin-bottom: 2px; } .bar:not(.contact) .jump { display: none; }
+  .bar.sections .bar-set { grid-template-columns: 1fr 1fr 1fr 1fr 1.42fr; gap: 6px; } .bar.sections .btn, .bar.sections .btn:last-child { grid-column: auto; flex-direction: column; justify-content: center; gap: 5px; min-height: 58px; padding: 8px 2px 7px; font-size: var(--tag); line-height: 1.2; white-space: nowrap; } .bar.sections .btn svg { width: 22px; height: 22px; }
+  .bar.topics .bar-set { display: grid; grid-template-columns: 1fr 1fr 1.45fr; gap: 6px; } .bar.topics .btn { justify-content: center; gap: 6px; padding: 6px 4px; font-size: .8125rem; white-space: nowrap; }
+  /* lists that show only a year need a narrower date column */
+  .publication, .talks li { grid-template-columns: 3.375rem minmax(0, 1fr) auto; } #awards { --award-rail: 3.375rem; } .pub-note { margin-left: 3.375rem; }
+  /* talks: the PDF link shares the line under the title */
+  .talks li > div { display: contents; } .talk-title { grid-column: 2 / -1; } .talks .meta { grid-column: 2; } .talks .doc { grid-column: 3; align-self: end; min-width: 0; padding: 0 0 0 16px; }
+  .project-pair .thumb:not(.photo) { aspect-ratio: 2 / 1; padding: 0; } .project-pair .thumb:not(.photo) img { object-fit: cover; object-position: 50% 30%; }
+}
+@media (max-width: 370px) { .bar.sections .bar-set, .bar.topics .bar-set { gap: 4px; } .bar.sections .btn, .bar.sections .btn:last-child { font-size: .6875rem; } .bar.topics .btn { font-size: .75rem; } .bar.topics .btn .hex { display: none; } }
 @media (max-width: 420px) { .wavelengths { font-size: var(--tag); } .wavelengths .em { padding: 7px 7px 0; } }
 @media (max-height: 420px) and (max-width: 600px) {     /* strong zoom: let the viewer scroll instead of squeezing the image */
   .viewer[open] { grid-template-rows: auto auto; } .viewer-figure { height: auto; } .viewer-close { position: fixed; background: #16241d; }
