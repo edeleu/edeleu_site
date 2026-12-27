@@ -59,17 +59,19 @@
   }
   function play(now) {
     if (!seen || frames.length < K) { playing = false; return; }
-    phase = (phase + Math.min(100, now - then) / 1000 / SECONDS) % 1; then = now; draw(); requestAnimationFrame(play);
+    if (now - then > 10) { phase = (phase + Math.min(100, now - then) / 1000 / SECONDS) % 1; then = now; draw(); }      // about 60 pictures a second is plenty on a 120 Hz screen
+    requestAnimationFrame(play);
   }
   function wake() { if (seen && !playing && frames.length === K) { playing = true; then = performance.now(); requestAnimationFrame(play); } }
 
   function load() {
     var worker, v;
-    gl = canvas.getContext('webgl', { antialias: true, powerPreference: 'low-power' });
+    gl = canvas.getContext('webgl', { antialias: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });      // no graphics chip: the picture stays
     if (!gl) return;
     worker = new Worker('quantum-hall-worker.js');
     worker.onerror = function () { worker.terminate(); };
     worker.onmessage = function (e) {
+      if (gl.isContextLost()) { worker.terminate(); return; }
       if (!v) { v = e.data.picture; if (!build(v)) { worker.terminate(); return; } }
       else { v = e.data.picture; frames.push(buffer(points(function (i, j) { return [v[j % G * G + i % G]]; }))); }
       if (frames.length < K) { worker.postMessage({ type: 'state', n: N, seed: SEED, state: STATE, size: G, flux: frames.length / K }); return; }

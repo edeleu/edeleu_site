@@ -6,13 +6,13 @@
 
   /* ---- Cloudflare Web Analytics. It starts here, not in the pages, so a page loaded ahead isn't counted as a visit.
           The token is public by design: it only says which site a visit belongs to. ---- */
-  var count = document.createElement('script');
-  count.type = 'module'; count.src = 'https://static.cloudflareinsights.com/beacon.min.js'; count.dataset.cfBeacon = '{"token": "e2f0e4f328a748168f9d7797228733a0"}';
-  document.head.append(count);
+  var visits = document.createElement('script'), live = /^(www\.)?edeleu\.com$/.test(location.hostname);
+  visits.type = 'module'; visits.src = 'https://static.cloudflareinsights.com/beacon.min.js'; visits.dataset.cfBeacon = '{"token": "e2f0e4f328a748168f9d7797228733a0"}';
+  if (live) document.head.append(visits);
 
   /* ---- The small backend (a Cloudflare Worker): PDF counts, the status line on Personal, and the shared quantum Hall plot.
           Anywhere but the live site and the local preview, all three stay off and the pages work as before. ---- */
-  var API = window.edeleuAPI = /^(www\.)?edeleu\.com$/.test(location.hostname) ? 'https://edeleu-site.edeleu.workers.dev' : location.hostname === 'localhost' ? 'http://localhost:8787' : '';
+  var API = window.edeleuAPI = live ? 'https://edeleu-site.edeleu.workers.dev' : location.hostname === 'localhost' ? 'http://localhost:8787' : '';
 
   /* ---- Count which PDFs get opened: the file's name, nothing about the visitor ---- */
   function opened(e) {
@@ -30,7 +30,7 @@
       var b = document.createElement('b'); b.textContent = d[k].text;
       now.append(now.childNodes.length ? ' and ' : 'Right now I\u2019m ', k + ' ', b);
     });
-    if (now.childNodes.length) { now.append('.'); now.hidden = false; }
+    if (now.childNodes.length) { now.append('.'); }
   }).catch(function () {});
 
   /* ---- Load the other pages ahead of time, so a click opens them at once. A browser may keep each file for 10 minutes (GitHub Pages' limit);

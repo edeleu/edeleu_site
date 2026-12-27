@@ -130,9 +130,8 @@
   function berry(N, V, nt, from, to, onRow) {
     var step = 2 * PI / (nt - 1), T = [], sum = new Float64Array(N), A = new Float64Array(N * N), B = new Float64Array(N * N), last, row, a, b, k;
     for (b = 0; b < nt; b++) T.push(table(N, V, b * step));
-    function solve(a) {
-      var r = [], b, U, X;
-      for (b = 0; b < nt; b++) { U = new Float64Array(N * N); X = new Float64Array(N * N); hamiltonian(N, V, T[b], a * step, A, B); eigh(N, A, B, U, X); r.push([U, X]); }
+    function solve(a, r) {                                // r: a row that is no longer needed, to write over
+      for (var b = 0; b < nt; b++) { r[b] = r[b] || [new Float64Array(N * N), new Float64Array(N * N)]; hamiltonian(N, V, T[b], a * step, A, B); eigh(N, A, B, r[b][0], r[b][1]); }
       return r;
     }
     function inner(P, Q, k, z) {                          // multiply z by <P_k | Q_k>
@@ -140,15 +139,15 @@
       for (; i < end; i++) { x += U[i] * Y[i] + X[i] * W[i]; y += U[i] * W[i] - X[i] * Y[i]; }
       r = z[0] * x - z[1] * y; z[1] = z[0] * y + z[1] * x; z[0] = r;
     }
-    last = solve(from);
+    last = solve(from, []); row = [];
     for (a = from; a < to; a++) {
-      row = solve(a + 1);
+      solve(a + 1, row);
       for (b = 0; b < nt - 1; b++) for (k = 0; k < N; k++) {
         var z = [1, 0];
         inner(last[b], row[b], k, z); inner(row[b], row[b + 1], k, z); inner(row[b + 1], last[b + 1], k, z); inner(last[b + 1], last[b], k, z);
         sum[k] += Math.atan2(z[1], z[0]);
       }
-      last = row; if (onRow) onRow(a);
+      k = last; last = row; row = k; if (onRow) onRow(a);
     }
     return sum;
   }

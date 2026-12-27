@@ -10,7 +10,7 @@
   var SIZES = { 16: { nt: 50, share: '15.05', trials: 191478 }, 32: { nt: 54, share: '12.93', trials: 521472 }, 64: { nt: 58, share: '11.27', trials: 96957 } },
       API = window.edeleuAPI || '', P = 150, BINS = 48, EMIN = -6, DE = 0.25,
       $ = function (c) { return box.querySelector('.' + c); }, form = $('qh-controls'), run = $('qh-run'), loop = $('qh-loop'), note = $('qh-note'), bar = $('qh-bar'),
-      canvas = $('qh-canvas'), levels = $('qh-levels'), pick = $('qh-pick'), words = $('qh-state'), hist = $('qh-hist'), total = $('qh-total'), agree = $('qh-agree'), shareRow = $('qh-share'), looks = $('qh-looks'), key = $('qh-key'), back = $('qh-back'), next = $('qh-next'), thread = $('qh-thread'), dial = $('qh-dial'), moved = $('qh-moved'), newest = $('qh-newest'),
+      canvas = $('qh-canvas'), levels = $('qh-levels'), pick = $('qh-pick'), words = $('qh-state'), hist = $('qh-hist'), total = $('qh-total'), agree = $('qh-agree'), shareRow = $('qh-share'), looks = $('qh-looks'), key = $('qh-key'), back = $('qh-back'), next = $('qh-next'), thread = $('qh-thread'), dial = $('qh-dial'), moved = $('qh-moved'), newest = $('qh-newest'), view = $('qh-view'),
       pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, holding = false, latest = null, fresh = 0, chosen = 0, held = null, WIDE = 1100, HIGH = 1100, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false, threading = null;
   canvas.width = WIDE; canvas.height = HIGH;
 
@@ -27,11 +27,11 @@
       pool[i].onerror = function () { halt('worker'); };
     }
     message.id = ++ids;
-    return new Promise(function (done, fail) { waiting[message.id] = { done: done, fail: fail, row: onRow }; pool[i].postMessage(message); });
+    return new Promise(function (done, fail) { waiting[message.id] = { done: done, fail: fail, row: onRow, on: i }; pool[i].postMessage(message); });
   }
-  function halt(why) {                                    // end all work; the next request starts fresh workers
-    pool.forEach(function (w) { w.terminate(); }); pool.length = 0;
-    Object.keys(waiting).forEach(function (id) { var w = waiting[id]; delete waiting[id]; w.fail(new Error(why)); });
+  function halt(why) {                                    // end all work; the next request starts fresh workers. Stop leaves the worker that draws electrons alone.
+    pool.forEach(function (w, i) { if (why !== 'stopped' || i !== VIEW) { w.terminate(); delete pool[i]; } });
+    Object.keys(waiting).forEach(function (id) { var w = waiting[id]; if (pool[w.on]) return; delete waiting[id]; w.fail(new Error(why)); });
   }
   var VIEW = 6;                                           // this worker only draws electrons, so the picture never waits for a running simulation
   var cores = Math.max(1, Math.min(6, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
@@ -60,15 +60,16 @@
       if (s.ok && share && API && form.elements.share.checked) send(s);      // the result is already up; sharing doesn't hold it back
     }).catch(function (e) {
       if (e.message === 'stopped') return;
-      looping = false; button(); note.textContent = 'The simulation could not run in this browser.';
+      rest('The simulation could not run in this browser.');
     }).then(function () {
       busy = false; run.removeAttribute('aria-disabled'); bar.style.transform = 'scaleX(0)';
       if (again) { again = false; start(false); return; }                                    // the size was changed during the run
       if (!looping) return;
-      if (++streak >= 500) { looping = false; button(); note.textContent = 'That was 500 samples in a row. Press Keep running for more.'; }
+      if (++streak >= 500) rest('That was 500 samples in a row. Press Keep running for more.');
       else if (box.open && !document.hidden) timer = setTimeout(function () { if (looping) start(true); }, Math.max(60, began + 1150 - Date.now()));      // the server takes up to 60 samples a minute from one visitor
     });
   }
+  function rest(why) { looping = false; hold(false); button(); if (why) note.textContent = why; else if (ready()) tell(sample); }
   function count(s) {                                     // this visitor's own histogram
     var h = mine[s.n] || (mine[s.n] = empty()); h.samples++;
     s.energies.forEach(function (e, j) { var b = Math.max(0, Math.min(BINS - 1, Math.floor((e - EMIN) / DE))); h.all[b]++; if (s.chern[j]) h.extended[b]++; });
@@ -91,7 +92,7 @@
   }
   function show(s) {
     var best = 0;
-    sample = s; tell(s);
+    sample = s; tell(s); words.setAttribute('aria-live', 'off');
     s.chern.forEach(function (c, j) { if (c && (!s.chern[best] || Math.abs(s.energies[j]) < Math.abs(s.energies[best]))) best = j; });
     ticks();
     if (s.example && !toured && !calm()) sweep(s, best); else choose(best);
@@ -240,7 +241,7 @@
   }
   function choose(j) {
     var s = sample, c = s.chern[j];
-    unthread();
+    unthread(); unpin();
     chosen = j; pick.disabled = false; pick.value = s.energies[j];
     Array.prototype.forEach.call(levels.children, function (e, k) { e.toggleAttribute('data-on', k === j); });
     var name = document.createElement('b'); name.textContent = 'State ' + (j + 1) + ' of ' + s.n;
@@ -264,11 +265,21 @@
     threading = null; thread.lastElementChild.textContent = 'Twist the edges'; dial.style.strokeDashoffset = 1; if (moved.textContent !== HINT) moved.textContent = HINT;
     thread.setAttribute('aria-disabled', !ready());
   }
+  // The button sits below the picture, which has often scrolled away by then: pin it to the top of the window, over the text, so both stay in view.
+  function pin() {
+    var tall = view.offsetHeight, under;
+    if (tall + thread.offsetHeight + 100 > innerHeight) { if (view.getBoundingClientRect().top < 0) view.scrollIntoView(); return; }      // no room for both
+    removeEventListener('scroll', unpin); view.classList.add('pinned');
+    under = tall + 24 - thread.getBoundingClientRect().top;
+    if (under > 0) scrollBy(0, -under);
+  }
+  function unpin() { view.classList.remove('pinned'); }
   function flux(s, j) {                                   // once the picture of that state is up
     if (sample !== s || chosen !== j || threading) return;
     if (mapping || !s.density) { setTimeout(flux, 30, s, j); return; }
     var K = s.n === 64 ? 36 : 48, frames = [], run = threading = {}, then = 0, now = 0, most = 0, start = s.density;
-    tour++; hold(true); frames[0] = frames[K] = start;
+    tour++; hold(true); pin(); frames[0] = frames[K] = start;
+    [600, 1200].forEach(function (t) { setTimeout(function () { if (threading === run) pin(); }, t); });      // again, in case the page was still scrolling
     looks.querySelector('[name="electron"][value="on"]').checked = true; describe();
     thread.lastElementChild.textContent = 'Stop'; moved.textContent = 'Twisting. Watch the electron.';
     (function load(i) {                                   // frame i has i / K of a flux quantum
@@ -276,7 +287,7 @@
       ask(VIEW, { type: 'state', n: s.n, seed: s.seed, state: j, size: P, flux: i / K }).then(function (r) {
         frames[i] = r.picture; load(i + 1);
         most = Math.max(most, r.picture.reduce(function (t, x, k) { return t + Math.abs(x - start[k]); }, 0) / 2 / (P * P));
-      }, function () { if (threading === run) unthread(); });
+      }, function () { if (threading === run) { s.density = start; unthread(); paint(); } });
     })(1);
     requestAnimationFrame(function step(t) {
       if (threading !== run || sample !== s) return;
@@ -286,7 +297,7 @@
       if (b) { mid = new Float32Array(P * P); for (var k = 0; k < mid.length; k++) mid[k] = mix(a[k], b[k], f); s.density = mid; paint(); }
       dial.style.strokeDashoffset = 1 - now / K;
       if (now < K) return requestAnimationFrame(step);
-      s.density = start; unthread(); paint(); told(s, j, most);
+      s.density = start; unthread(); paint(); told(s, j, most); addEventListener('scroll', unpin, { once: true, passive: true });
     });
   }
   function told(s, j, most) {
@@ -294,7 +305,7 @@
     if (c) other = Math.floor(other / 2);                 // halfway from the lowest state to the first extended one
     else s.chern.forEach(function (x, k) { if (x && Math.abs(s.energies[k]) < Math.abs(s.energies[other])) other = k; });
     b.type = 'button'; b.className = 'qh-other-kind'; b.textContent = c ? 'Try a localized state' : 'Try an extended state';
-    b.addEventListener('click', function () { if (sample !== s) return; thread.focus({ preventScroll: true }); go(other); flux(s, other); });
+    b.addEventListener('click', function () { if (sample !== s) return; thread.focus({ preventScroll: true }); go(other); pin(); flux(s, other); });
     moved.replaceChildren((share < 1 ? 'Less than 1%' : (share < 10 ? 'Only ' : 'As much as ') + share + '%') + ' of this ' + (c ? 'extended' : 'localized') + ' electron moved during the turn. Now it is back where it started. ', b);
   }
 
@@ -322,19 +333,19 @@
     fetch(API + '/qh/samples', { method: 'POST', signal: stop ? stop.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 1, n: s.n, nt: s.nt, seed: s.seed, e: Array.from(s.energies, function (e) { return +e.toFixed(6); }), c: s.chern }) })
       .then(valid).then(function (d) { s.shared = true; offline = false; if (shared) shared.sizes[s.n] = d.sizes[s.n]; else fetchShared(); },
         function (e) { if (e.message === '429') { s.full = true; quiet = Date.now() + 6e5; } else { s.lost = true; offline = !shared; } })
-      .then(function () { clearTimeout(wait); if (sample === s && (looping || !busy)) tell(s); if (s.n === size()) plot(); });
+      .then(function () { clearTimeout(wait); if (sample === s && (looping || !busy) && streak < 500) tell(s); if (s.n === size()) plot(); });
   }
 
   /* ---- Controls ---- */
-  function button() { loop.textContent = looping ? 'Stop' : 'Keep running'; loop.setAttribute('aria-pressed', looping); note.setAttribute('aria-live', looping ? 'off' : 'polite'); }
-  form.addEventListener('submit', function (e) { e.preventDefault(); start(true); });
+  function button() { loop.textContent = looping ? 'Stop' : 'Keep running'; note.setAttribute('aria-live', looping ? 'off' : 'polite'); }
+  form.addEventListener('submit', function (e) { e.preventDefault(); streak = 0; start(true); });
   loop.addEventListener('click', function () {
     looping = !looping; streak = 0; clearTimeout(timer); button();
     if (looping) { hold(!!threading); start(true); return; }
     hold(false);
     if (!ready()) return;                                 // the first one finishes
     tell(sample);
-    if (busy) { var redraw = mapping; halt('stopped'); if (redraw) setTimeout(map); }      // stop at once, with the sample on screen
+    if (busy) halt('stopped');                            // stop at once, with the sample on screen
   });
   newest.addEventListener('click', function () {
     var s = latest; hold(false); pick.focus({ preventScroll: true });
@@ -350,10 +361,10 @@
   canvas.addEventListener('pointermove', function (e) { if (held === null) return; rotate((held - e.clientX) / 130); held = e.clientX; });
   ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, function () { if (held !== null) { held = null; paint(); } }); });
   canvas.addEventListener('keydown', function (e) { var d = { ArrowLeft: 0.12, ArrowRight: -0.12 }[e.key]; if (d && lift === 1) { e.preventDefault(); rotate(d); } });
-  function go(j) { tour++; hold(true); choose(Math.max(0, Math.min(sample.n - 1, j))); }                          // a visitor's own choice ends the opening run
+  function go(j, say) { words.setAttribute('aria-live', say ? 'polite' : 'off'); tour++; hold(true); choose(Math.max(0, Math.min(sample.n - 1, j))); }                          // a visitor's own choice ends the opening run
   thread.addEventListener('click', function () { if (threading) choose(chosen); else if (ready()) { tour++; flux(sample, chosen); } });
-  back.addEventListener('click', function () { if (ready()) go(chosen - 1); });
-  next.addEventListener('click', function () { if (ready()) go(chosen + 1); });
+  back.addEventListener('click', function () { if (ready()) go(chosen - 1, true); });
+  next.addEventListener('click', function () { if (ready()) go(chosen + 1, true); });
   pick.addEventListener('input', function () { if (ready()) go(nearest(+pick.value)); });          // the handle sits under the state it picks
   pick.addEventListener('keydown', function (e) {
     var to = { ArrowLeft: chosen - 1, ArrowDown: chosen - 1, ArrowRight: chosen + 1, ArrowUp: chosen + 1, Home: 0, End: sample ? sample.n - 1 : 0 }[e.key];
@@ -366,7 +377,7 @@
   window.addEventListener('resize', function () { if (box.open && lift === set('view').charAt(0) - 2) paint(); });      // keeps the scale bar's label one size
   document.addEventListener('visibilitychange', function () { if (!document.hidden && looping && !busy) start(true); });
   box.addEventListener('toggle', function () {
-    if (!box.open) { looping = false; hold(false); clearTimeout(timer); button(); return; }
+    if (!box.open) { clearTimeout(timer); unpin(); rest(); return; }
     if (!sample) { shareRow.hidden = !API; plot(); fetchShared(); start(false); }
   });
   lift = set('view') === '3d' ? 1 : 0;                    // some browsers bring back the last choice on a reload
