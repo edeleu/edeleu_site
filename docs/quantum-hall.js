@@ -260,7 +260,7 @@
   }
 
   /* ---- Twist the edges: theta_x makes one full turn (one flux quantum, as in Laughlin's argument), and the chosen electron answers ---- */
-  var HINT = 'Try it on a tall line first, then on a short one.';
+  var HINT = 'Try it on a tall line first, then on a short one near either end.';
   function unthread() {
     threading = null; thread.lastElementChild.textContent = 'Twist the edges'; dial.style.strokeDashoffset = 1; if (moved.textContent !== HINT) moved.textContent = HINT;
     thread.setAttribute('aria-disabled', !ready());
@@ -302,7 +302,7 @@
   }
   function told(s, j, most) {
     var c = s.chern[j], other = s.chern.findIndex(Boolean), b = document.createElement('button'), share = Math.round(100 * most);
-    if (c) other = Math.floor(other / 2);                 // halfway from the lowest state to the first extended one
+    if (c) other = 0;                                     // the lowest state: strongly localized, so it barely moves
     else s.chern.forEach(function (x, k) { if (x && Math.abs(s.energies[k]) < Math.abs(s.energies[other])) other = k; });
     b.type = 'button'; b.className = 'qh-other-kind'; b.textContent = c ? 'Try a localized state' : 'Try an extended state';
     b.addEventListener('click', function () { if (sample !== s) return; thread.focus({ preventScroll: true }); go(other); pin(); flux(s, other); });
