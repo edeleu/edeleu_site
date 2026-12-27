@@ -10,8 +10,8 @@
   var SIZES = { 16: { nt: 50, share: '15.05', trials: 191478 }, 32: { nt: 54, share: '12.93', trials: 521472 }, 64: { nt: 58, share: '11.27', trials: 96957 } },
       API = window.edeleuAPI || '', P = 150, BINS = 48, EMIN = -6, DE = 0.25,
       $ = function (c) { return box.querySelector('.' + c); }, form = $('qh-controls'), run = $('qh-run'), loop = $('qh-loop'), note = $('qh-note'), bar = $('qh-bar'),
-      canvas = $('qh-canvas'), levels = $('qh-levels'), pick = $('qh-pick'), words = $('qh-state'), hist = $('qh-hist'), total = $('qh-total'), agree = $('qh-agree'), shareRow = $('qh-share'), looks = $('qh-looks'), key = $('qh-key'), back = $('qh-back'), next = $('qh-next'),
-      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, touched = 0, chosen = 0, held = null, WIDE = 1100, HIGH = 1100, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false;
+      canvas = $('qh-canvas'), levels = $('qh-levels'), pick = $('qh-pick'), words = $('qh-state'), hist = $('qh-hist'), total = $('qh-total'), agree = $('qh-agree'), shareRow = $('qh-share'), looks = $('qh-looks'), key = $('qh-key'), back = $('qh-back'), next = $('qh-next'), thread = $('qh-thread'), dial = $('qh-dial'), moved = $('qh-moved'), newest = $('qh-newest'),
+      pool = [], waiting = {}, ids = 0, busy = false, looping = false, sample = null, mine = {}, shared = null, offline = false, timer = 0, streak = 0, again = false, mapping = false, quiet = 0, holding = false, latest = null, fresh = 0, chosen = 0, held = null, WIDE = 1100, HIGH = 1100, turn = 0.62, lift = 0, tips = 0, tour = 0, toured = false, threading = null;
   canvas.width = WIDE; canvas.height = HIGH;
 
   function size() { return +form.elements.n.value; }
@@ -48,7 +48,7 @@
     ask(0, { type: 'open', n: n, seed: seed, size: P }).then(function (r) {
       s.energies = r.energies; s.picture = r.picture; s.raw = r.raw; s.rawSize = r.rawSize;
       // while it keeps running, the last finished sample stays up until the next one is ready
-      if (!looping || !sample || sample.n !== n) { tour++; sample = s; paint(); ticks(); pick.disabled = true; words.textContent = 'Computing Chern numbers.'; }
+      if (!looping || !sample || sample.n !== n) { tour++; sample = s; unthread(); paint(); ticks(); pick.disabled = true; words.textContent = 'Computing Chern numbers.'; }
       for (i = 0; i < k; i++) parts.push(ask(i, { type: 'rows', n: n, nt: nt, seed: seed, from: Math.round(i * rows / k), to: Math.round((i + 1) * rows / k) }, function () { bar.style.transform = 'scaleX(' + ++done / rows + ')'; }));
       return Promise.all(parts);
     }).then(function (all) {
@@ -73,19 +73,32 @@
     var h = mine[s.n] || (mine[s.n] = empty()); h.samples++;
     s.energies.forEach(function (e, j) { var b = Math.max(0, Math.min(BINS - 1, Math.floor((e - EMIN) / DE))); h.all[b]++; if (s.chern[j]) h.extended[b]++; });
   }
+  // Picking a state while it keeps running holds that sample on screen, until the visitor asks for the new ones. How it is drawn never does.
+  function hold(on) {
+    on = on && looping;
+    if (on === holding) return;
+    holding = on; latest = null; fresh = 0; newest.hidden = !on;
+    if (on) holdNote();
+  }
+  function holdNote() {
+    note.textContent = 'Still running' + (fresh ? ', with ' + fresh + ' new sample' + (fresh === 1 ? '' : 's') + ' since you picked a state' : '') + '. This sample stays up while you explore it.';
+    newest.textContent = 'Show new samples' + (fresh ? ' (' + fresh + ')' : '');
+  }
   function finish(s) {
+    if (!s.ok) { if (!holding) note.textContent = 'This one didn\u2019t pass the check (Chern numbers must add up to 1), so it was thrown out. Try another.'; if (sample === s) words.textContent = ''; plot(); return; }
+    if (holding && sample.n === s.n) { latest = s; fresh++; holdNote(); plot(); return; }
+    plot(); show(s);
+  }
+  function show(s) {
     var best = 0;
-    if (!s.ok) { note.textContent = 'This one didn\u2019t pass the check (Chern numbers must add up to 1), so it was thrown out. Try another.'; if (sample === s) words.textContent = ''; plot(); return; }
-    if (looping && sample && sample.chern && sample.n === s.n && Date.now() - touched < 8000) {
-      note.textContent = 'Still running. This sample stays up while you explore it.'; plot(); return;
-    }
     sample = s; tell(s);
     s.chern.forEach(function (c, j) { if (c && (!s.chern[best] || Math.abs(s.energies[j]) < Math.abs(s.energies[best]))) best = j; });
-    ticks(); plot();
+    ticks();
     if (s.example && !toured && !calm()) sweep(s, best); else choose(best);
   }
   function tell(s) {                                      // the line under the buttons, once a sample is done and again once it is shared
     var k = s.chern.filter(Boolean).length;
+    if (holding) return holdNote();
     if (s.example) { note.textContent = API ? 'An example to start with. It isn\u2019t added to the shared plot.' : 'An example to start with.'; return; }
     note.textContent = (s.shared ? 'Added to the shared plot. ' : s.full ? 'The shared plot isn\u2019t taking more samples right now, so this one stays here. ' : s.lost ? 'The shared plot couldn\u2019t be reached, so this one stays here. ' : '') +
       (k === 1 ? 'One state is extended, with Chern number 1.' : k + ' of ' + s.n + ' states are extended, and their Chern numbers add up to 1.');
@@ -139,7 +152,7 @@
   // 3D: height is the disorder. lift runs from 0, lying flat, to 1.
   function solid(g, o) {
     // a coarser surface keeps the turning smooth
-    var moving = held !== null || lift < 1, G = moving ? (o.raw ? o.side : 60) : o.raw ? 2 * o.side : 120, C = G + 1, ca = Math.cos(turn * lift), sa = Math.sin(turn * lift), S = mix(1, 0.62, lift) * WIDE,
+    var moving = held !== null || lift < 1 || threading, G = moving ? (o.raw ? o.side : 60) : o.raw ? 2 * o.side : 120, C = G + 1, ca = Math.cos(turn * lift), sa = Math.sin(turn * lift), S = mix(1, 0.62, lift) * WIDE,
         full = (o.raw ? 0.08 : { 16: 0.13, 32: 0.108, 64: 0.09 }[sample.n]) * S, amp = full * lift, tilt = mix(1, 0.74, lift), deep = 0.06 * WIDE * lift, walls = o.violet ? ['#b9c8b2', '#a9baa2'] : ['#10291f', '#0c221a'],
         h = new Float32Array(C * C), e = new Float32Array(C * C), X = new Float32Array(C * C), Y = new Float32Array(C * C),
         i, j, k, a, b, c, x, y, w, f, t, n, nx, ny, L, z, base, base2, col, one;
@@ -227,6 +240,7 @@
   }
   function choose(j) {
     var s = sample, c = s.chern[j];
+    unthread();
     chosen = j; pick.disabled = false; pick.value = s.energies[j];
     Array.prototype.forEach.call(levels.children, function (e, k) { e.toggleAttribute('data-on', k === j); });
     var name = document.createElement('b'); name.textContent = 'State ' + (j + 1) + ' of ' + s.n;
@@ -243,6 +257,47 @@
       if (sample !== s || chosen !== j) map();
     }, function () { mapping = false; });
   }
+
+  /* ---- Twist the edges: theta_x makes one full turn (one flux quantum, as in Laughlin's argument), and the chosen electron answers ---- */
+  var HINT = 'Try it on a tall line first, then on a short one.';
+  function unthread() {
+    threading = null; thread.lastElementChild.textContent = 'Twist the edges'; dial.style.strokeDashoffset = 1; if (moved.textContent !== HINT) moved.textContent = HINT;
+    thread.setAttribute('aria-disabled', !ready());
+  }
+  function flux(s, j) {                                   // once the picture of that state is up
+    if (sample !== s || chosen !== j || threading) return;
+    if (mapping || !s.density) { setTimeout(flux, 30, s, j); return; }
+    var K = s.n === 64 ? 36 : 48, frames = [], run = threading = {}, then = 0, now = 0, most = 0, start = s.density;
+    tour++; hold(true); frames[0] = frames[K] = start;
+    looks.querySelector('[name="electron"][value="on"]').checked = true; describe();
+    thread.lastElementChild.textContent = 'Stop'; moved.textContent = 'Twisting. Watch the electron.';
+    (function load(i) {                                   // frame i has i / K of a flux quantum
+      if (threading !== run || i === K) return;
+      ask(VIEW, { type: 'state', n: s.n, seed: s.seed, state: j, size: P, flux: i / K }).then(function (r) {
+        frames[i] = r.picture; load(i + 1);
+        most = Math.max(most, r.picture.reduce(function (t, x, k) { return t + Math.abs(x - start[k]); }, 0) / 2 / (P * P));
+      }, function () { if (threading === run) unthread(); });
+    })(1);
+    requestAnimationFrame(function step(t) {
+      if (threading !== run || sample !== s) return;
+      var a, b, f, mid;
+      if (then && frames[Math.floor(now) + 1]) now = Math.min(K, now + Math.min(100, t - then) / 6000 * K);
+      then = t; a = frames[Math.floor(now)]; b = frames[Math.min(K, Math.floor(now) + 1)]; f = now % 1;
+      if (b) { mid = new Float32Array(P * P); for (var k = 0; k < mid.length; k++) mid[k] = mix(a[k], b[k], f); s.density = mid; paint(); }
+      dial.style.strokeDashoffset = 1 - now / K;
+      if (now < K) return requestAnimationFrame(step);
+      s.density = start; unthread(); paint(); told(s, j, most);
+    });
+  }
+  function told(s, j, most) {
+    var c = s.chern[j], other = s.chern.findIndex(Boolean), b = document.createElement('button'), share = Math.round(100 * most);
+    if (c) other = Math.floor(other / 2);                 // halfway from the lowest state to the first extended one
+    else s.chern.forEach(function (x, k) { if (x && Math.abs(s.energies[k]) < Math.abs(s.energies[other])) other = k; });
+    b.type = 'button'; b.className = 'qh-other-kind'; b.textContent = c ? 'Try a localized state' : 'Try an extended state';
+    b.addEventListener('click', function () { if (sample !== s) return; thread.focus({ preventScroll: true }); go(other); flux(s, other); });
+    moved.replaceChildren((share < 1 ? 'Less than 1%' : (share < 10 ? 'Only ' : 'As much as ') + share + '%') + ' of this ' + (c ? 'extended' : 'localized') + ' electron moved during the turn. Now it is back where it started. ', b);
+  }
+
   function plot() {
     var n = size(), h = shared ? shared.sizes[n] : mine[n], all, ext, top, i, b;
     if (!h) h = empty();
@@ -273,18 +328,30 @@
   /* ---- Controls ---- */
   function button() { loop.textContent = looping ? 'Stop' : 'Keep running'; loop.setAttribute('aria-pressed', looping); note.setAttribute('aria-live', looping ? 'off' : 'polite'); }
   form.addEventListener('submit', function (e) { e.preventDefault(); start(true); });
-  loop.addEventListener('click', function () { looping = !looping; streak = touched = 0; clearTimeout(timer); button(); if (looping) start(true); });
-  form.addEventListener('change', function (e) { if (e.target.name === 'n') { looping = false; button(); plot(); if (busy) { again = true; halt('stopped'); } else start(false); } });
+  loop.addEventListener('click', function () {
+    looping = !looping; streak = 0; clearTimeout(timer); button();
+    if (looping) { hold(!!threading); start(true); return; }
+    hold(false);
+    if (!ready()) return;                                 // the first one finishes
+    tell(sample);
+    if (busy) { var redraw = mapping; halt('stopped'); if (redraw) setTimeout(map); }      // stop at once, with the sample on screen
+  });
+  newest.addEventListener('click', function () {
+    var s = latest; hold(false); pick.focus({ preventScroll: true });
+    if (s) show(s); else note.textContent = 'Running. The next sample shows up here when it is done.';
+  });
+  form.addEventListener('change', function (e) { if (e.target.name === 'n') { looping = false; hold(false); button(); plot(); if (busy) { again = true; halt('stopped'); } else start(false); } });
   function ready() { return sample && sample.chern && sample.ok; }
   function nearest(e) { return sample.energies.reduce(function (b, v, j) { return Math.abs(v - e) < Math.abs(sample.energies[b] - e) ? j : b; }, 0); }
-  looks.addEventListener('change', function (e) { touched = Date.now(); describe(); if (e.target.name === 'view') tip(set('view') === '3d' ? 1 : 0); else paint(); });
+  looks.addEventListener('change', function (e) { describe(); if (e.target.name === 'view') tip(set('view') === '3d' ? 1 : 0); else paint(); });
   var due = 0;
-  function rotate(by) { touched = Date.now(); turn = Math.atan2(Math.sin(turn + by), Math.cos(turn + by)); if (!due) due = requestAnimationFrame(function () { due = 0; paint(); }); }
+  function rotate(by) { turn = Math.atan2(Math.sin(turn + by), Math.cos(turn + by)); if (!due) due = requestAnimationFrame(function () { due = 0; paint(); }); }
   canvas.addEventListener('pointerdown', function (e) { if (e.button || lift < 1) return; held = e.clientX; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', function (e) { if (held === null) return; rotate((held - e.clientX) / 130); held = e.clientX; });
   ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, function () { if (held !== null) { held = null; paint(); } }); });
   canvas.addEventListener('keydown', function (e) { var d = { ArrowLeft: 0.12, ArrowRight: -0.12 }[e.key]; if (d && lift === 1) { e.preventDefault(); rotate(d); } });
-  function go(j) { tour++; touched = Date.now(); choose(Math.max(0, Math.min(sample.n - 1, j))); }                          // a visitor's own choice ends the opening run
+  function go(j) { tour++; hold(true); choose(Math.max(0, Math.min(sample.n - 1, j))); }                          // a visitor's own choice ends the opening run
+  thread.addEventListener('click', function () { if (threading) choose(chosen); else if (ready()) { tour++; flux(sample, chosen); } });
   back.addEventListener('click', function () { if (ready()) go(chosen - 1); });
   next.addEventListener('click', function () { if (ready()) go(chosen + 1); });
   pick.addEventListener('input', function () { if (ready()) go(nearest(+pick.value)); });          // the handle sits under the state it picks
@@ -299,7 +366,7 @@
   window.addEventListener('resize', function () { if (box.open && lift === set('view').charAt(0) - 2) paint(); });      // keeps the scale bar's label one size
   document.addEventListener('visibilitychange', function () { if (!document.hidden && looping && !busy) start(true); });
   box.addEventListener('toggle', function () {
-    if (!box.open) { looping = false; clearTimeout(timer); button(); return; }
+    if (!box.open) { looping = false; hold(false); clearTimeout(timer); button(); return; }
     if (!sample) { shareRow.hidden = !API; plot(); fetchShared(); start(false); }
   });
   lift = set('view') === '3d' ? 1 : 0;                    // some browsers bring back the last choice on a reload

@@ -296,11 +296,17 @@
           <div class="qh-panels">
             <div class="qh-map">
               <p class="qh-head">The disorder and the electron</p>
-              <canvas class="qh-canvas" role="img" aria-label="A map of the disorder."></canvas>
+              <div class="qh-view"><canvas class="qh-canvas" role="img" aria-label="A map of the disorder."></canvas><button type="button" class="qh-newest" hidden>Show new samples</button></div>
               <p class="qh-head qh-hint">Slide through the states, from low energy to high <span>Tall lines are extended: <span class="nw"><i class="plus"></i> +1, <i class="minus"></i> −1</span><span class="qh-other" hidden>, <i class="more-than-one"></i> other</span></span></p>
               <div class="qh-levels" aria-hidden="true"></div>
               <input type="range" class="qh-pick" step="any" disabled aria-label="Choose a state">
               <div class="qh-step"><button type="button" class="qh-back" aria-label="Previous state" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p class="qh-state"></p><button type="button" class="qh-next" aria-label="Next state" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+              <div class="qh-flux">
+                <p class="qh-head">See what “extended” means</p>
+                <p>The edges of the sample are joined: walk off one side and you come back in on the opposite side. This button slowly twists that connection through one full turn. An extended electron reaches all the way around, so it rearranges. A localized electron stays in one place, so it usually barely changes.</p>
+                <button type="button" class="qh-thread" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="qh-dial" cx="12" cy="12" r="9" pathLength="1"/></svg><span>Twist the edges</span></button>
+                <p class="qh-moved" role="status"></p>
+              </div>
             </div>
             <div class="qh-plots">
               <p class="qh-head">How to draw it</p>
